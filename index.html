@@ -469,6 +469,44 @@ input{font:inherit}
   .lvc>.lvbw{grid-row:1/span 4;width:150px;height:150px;margin:0}
   .lvc>.b3{margin-top:10px}
 }
+/* ===== 심플 모드 (기본) — 게임 모드를 켜면(body.gm) 이 규칙들은 적용되지 않음 ===== */
+body:not(.gm){--bg:light-dark(#f5f6f8,#111214);--bg2:light-dark(#eceef1,#1b1d21);--card:light-dark(#ffffff,#1c1e22);--ink:light-dark(#1d2027,#eef0f3);--sub:light-dark(#6b7280,#9aa1ad);
+  --line:light-dark(#e4e6ea,#2c2f36);--accs:light-dark(#fff1e7,#3a2416);--sh:none}
+body:not(.gm) .disp{font-family:inherit;font-weight:700;letter-spacing:-.02em}
+/* 게임 요소 숨김 */
+body:not(.gm) .tgcard,body:not(.gm) #medal,body:not(.gm) .rcgo,body:not(.gm) #rcmeta,body:not(.gm) .pxp,body:not(.gm) #combo,body:not(.gm) .float,
+body:not(.gm) #wipe,body:not(.gm) #stars,body:not(.gm) .xpg,body:not(.gm) #sttabs,body:not(.gm) #strank,body:not(.gm) #bgmtg,body:not(.gm) #bgmtg+div{display:none!important}
+body:not(.gm) .rst{grid-template-columns:1fr 1fr}body:not(.gm) .rst>div:nth-child(3){display:none}
+/* 카드·버튼: 평평하게, 얇은 테두리 */
+body:not(.gm) .rcard,body:not(.gm) .mgrow,body:not(.gm) .qcard,body:not(.gm) .box,body:not(.gm) .stc,body:not(.gm) .subj,body:not(.gm) .gcbox,body:not(.gm) .wi{box-shadow:none;border:1px solid var(--line)}
+body:not(.gm) .rcard{cursor:default;padding:14px 16px}body:not(.gm) .rcard:active{transform:none}
+body:not(.gm) #rkn{font-size:18px}
+body:not(.gm) .b3{box-shadow:none;border-radius:14px}body:not(.gm) .b3:active{transform:none;opacity:.85;box-shadow:none}
+body:not(.gm) .b3.ghost{border:1px solid var(--line)}
+body:not(.gm) .act{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:92px;border-radius:18px}
+body:not(.gm) .act .ai{background:var(--accs);color:var(--acc)}
+body:not(.gm) .act.rd .ai{background:light-dark(#eaf0ff,#1d2640);color:#3d6df0}
+body:not(.gm) .act small{color:var(--sub);opacity:1}
+body:not(.gm) .act:disabled{opacity:.55;background:var(--card)}
+body:not(.gm) .mgrow{border-radius:16px;margin-top:8px}
+body:not(.gm) .mgnum{background:var(--bg2);color:var(--sub);font-size:15px;border-radius:11px;width:36px;height:36px}
+body:not(.gm) .mgbar i,body:not(.gm) .bar i{background:var(--acc)!important}
+body:not(.gm) .qcard{border-radius:20px}
+body:not(.gm) .op{border-width:1px;border-radius:14px;box-shadow:none}
+body:not(.gm) .op .n{background:var(--bg2);color:var(--sub)}
+body:not(.gm) .ab{box-shadow:none;border-radius:18px}
+body:not(.gm) .sheet{box-shadow:0 -4px 24px rgba(0,0,0,.08)}
+body:not(.gm) .subj .sg{background:var(--bg2)!important;color:var(--ink)!important}
+body:not(.gm) .subj.tap{cursor:default}
+body:not(.gm) .bnav{box-shadow:none;background:light-dark(rgba(255,255,255,.94),rgba(22,23,26,.94));border-color:var(--line)}
+body:not(.gm) .bnav button.on{background:transparent}
+body:not(.gm) #home>.rcard{grid-column:1/-1}
+/* 화면 전환: 짧은 페이드만 */
+.scr.tsim{animation:tSim .2s ease both}
+@keyframes tSim{from{opacity:0}}
+body:not(.gm) .qcard.qin,body:not(.gm) .ans.qin>*{animation:tSim .18s ease both}
+body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in both}
+@keyframes qOutS{to{opacity:0}}
 /* ===== 화면 전환 ===== */
 .scr.tf{animation:tFwd .38s cubic-bezier(.2,.85,.25,1) both}
 .scr.tb{animation:tBack .38s cubic-bezier(.2,.85,.25,1) both}
@@ -632,6 +670,10 @@ input{font:inherit}
 <!-- 설정 -->
 <main id="set" class="scr hide">
  <h2 class="disp" style="margin:2px 0 10px">환경설정</h2>
+ <div class="box">
+  <button class="tg" id="gametg" role="switch" aria-checked="false">게임 모드<i></i></button>
+  <p style="margin:8px 0 0">레벨·칭호·과목 등급·배지, 단계와 별, 귤 캐릭터, 배경음악과 화면 효과를 켜요. 꺼 두어도 기록과 경험치는 계속 쌓여요.</p>
+ </div>
  <div class="box" id="alarmbox">
   <h3><svg class="ic"><use href="#i-cal"/></svg>매일 풀이 알림</h3>
   <p>휴대폰 캘린더에 매일 반복 일정을 넣어서, 정한 시각에 알림이 오게 해요. 알림을 누르면 이 앱 주소가 열려요.</p>
@@ -662,7 +704,7 @@ input{font:inherit}
   <p>비밀번호를 다시 입력해야 열려요. 학습 기록은 그대로 남아요.</p>
   <button class="b3 ghost w sm" id="lockout">잠그기</button>
  </div>
- <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.11.28-1 · Tangerine</p>
+ <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.12-1 · 심플 모드 기본</p>
 </main>
 
 <div class="lvup hide" id="lvup" role="dialog" aria-live="assertive">
@@ -704,7 +746,10 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- 동기화 링크로 열었을 때 토큰 받기 ---------- */
-let CFG=Object.assign({bgm:true,snd:true,subj:"mg",tok:"",gist:""},LS.get("cfg",{}));
+let CFG=Object.assign({bgm:true,snd:true,subj:"mg",tok:"",gist:"",game:false},LS.get("cfg",{}));
+const GM=()=>!!CFG.game;
+function applyMode(){document.body.classList.toggle("gm",GM())}
+applyMode();
 const saveCfg=()=>LS.set("cfg",CFG);
 let JUSTLINKED=false;
 (function(){const m=location.hash.match(/^#sync=([A-Za-z0-9_]+)(?:\.([a-f0-9]+))?/);if(m){CFG.tok=m[1];CFG.gist=m[2]||"";saveCfg();JUSTLINKED=true;history.replaceState(null,"",location.pathname+location.search)}})();
@@ -794,15 +839,15 @@ function chapterPool(s,ci){const a=META.Q.filter(q=>(q[1]===s||(s==="mg"&&q[1]==
 function chapterStat(s,ci){const pool=chapterPool(s,ci);let solved=0,c=0,w=0;
   pool.forEach(q=>{const p=ST8.P[q[0]];if(answered(p)){solved++;c+=p.c||0;w+=p.w||0}});
   return{pool,total:pool.length,solved,c,w,acc:(c+w)?c/(c+w):0,ratio:pool.length?solved/pool.length:0}}
-function renderMgPath(){
+function renderMgPath(s){s=s||"mg";
   const P=$("path");P.innerHTML="";
-  META.S.mg.CH.forEach((name,i)=>{const c=chapterStat("mg",i+1),[bg,fg]=pcol(c.ratio);
+  META.S[s].CH.forEach((name,i)=>{const c=chapterStat(s,i+1),[bg,fg]=pcol(c.ratio);
     const b=document.createElement("button");b.className="mgrow";b.style.setProperty("--pc",bg);b.style.setProperty("--pcf",fg);
     b.innerHTML='<span class="mgnum disp">'+(i+1)+'</span><span class="mgbody"><span class="mgname">'+esc(name)+'</span>'+
       '<span class="mgbar"><i style="width:'+(c.ratio*100)+'%"></i></span></span>'+
       '<span class="mgrt"><b class="disp">'+c.solved+' / '+c.total+'</b><small>'+(c.solved?"정답 "+fmtAcc(c.acc):"시작 전")+'</small></span>';
     b.setAttribute("aria-label",name+", 푼 "+c.solved+" / "+c.total);
-    b.onclick=()=>startChapter("mg",i+1);P.appendChild(b)});
+    b.onclick=()=>startChapter(s,i+1);P.appendChild(b)});
 }
 function startChapter(s,ci){
   const c=chapterStat(s,ci),un=c.pool.filter(q=>!answered(ST8.P[q[0]]));
@@ -826,6 +871,7 @@ function show(s){const from=CUR,fk=CURK,k=s==="home"?CFG.subj:s;CUR=s;CURK=k;["l
   if(!from||from==="lock")t="ta";else if(s==="play")t="tz";else if(s==="res")t="tu";
   else if(DEPTH[s]<DEPTH[from])t="tb";
   else if(DEPTH[s]===DEPTH[from]&&NAVORD.indexOf(k)<NAVORD.indexOf(fk))t="tb";
+  if(!GM()){e.classList.remove("tf","tb","tz","tu","ta","stg","tsim");void e.offsetWidth;e.classList.add("tsim");clearTimeout(e._tt);e._tt=setTimeout(()=>e.classList.remove("tsim"),400);return}
   if(s==="play"&&from!=="res"&&from!=="play"){const w=$("wipe");w.classList.remove("go");void w.offsetWidth;w.classList.add("go");clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove("go"),700)}
   e.classList.remove("tf","tb","tz","tu","ta","stg");void e.offsetWidth;e.classList.add(t);
   if(s!=="play"&&s!=="lock"){[...e.children].flatMap(c=>c.id==="homebody"?[...c.children]:[c]).forEach((c,i)=>c.style.setProperty("--i",Math.min(i,10)));e.classList.add("stg")}
@@ -852,7 +898,7 @@ function medal(R,pf){const id=(pf||"mg")+R.i;return '<defs><linearGradient id="'
   '<circle cx="36" cy="42" r="26" fill="'+R.col2+'"/><circle cx="36" cy="40" r="26" fill="url(#'+id+')"/><circle cx="36" cy="40" r="20" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5"/>'+
   '<path d="M36 26l4.1 8.3 9.2 1.3-6.6 6.4 1.6 9.1L36 46.8l-8.3 4.3 1.6-9.1-6.6-6.4 9.2-1.3z" fill="#fff"/>'}
 
-function renderHome(){try{renderTangCard()}catch(e){}
+function renderHome(){if(GM())try{renderTangCard()}catch(e){}
   const s=CFG.subj,R=rankOf(s),A=s==="mg"?subjAgg("mg"):null;
   $("medal").innerHTML=medal(R,s);$("rkn").textContent=META.S[s].name+" · "+R.name;
   if(s==="mg"){
@@ -870,11 +916,14 @@ function renderHome(){try{renderTangCard()}catch(e){}
     $("rkb").style.background="linear-gradient(90deg,"+R.col+","+R.col2+")";
     $("rcmeta").innerHTML='<span>푼 <b>'+a.solved.toLocaleString()+'</b> / '+a.total.toLocaleString()+'</span><span>정답률 <b>'+fmtAcc(a.acc)+'</b></span>';
   }
+  if(!GM()){const a=subjAgg(s),pct=a.total?a.solved/a.total*100:0;$("rkn").textContent=META.S[s].name;
+    $("rks").textContent="푼 "+a.solved.toLocaleString()+" / "+a.total.toLocaleString()+" · 정답률 "+fmtAcc(a.acc)+(s==="mg"&&!META.S.gc?" · 기출 잠김":"");
+    $("rcbig").textContent=Math.round(pct)+"%";$("rcbigl").textContent="진행";$("rkb").style.width=pct+"%";$("rkb").style.background="var(--acc)"}
   $("gclock").classList.toggle("hide",!(s==="mg"&&!META.S.gc&&KINFO&&KINFO.gsalt));
   const dl=dueList();$("rvs").textContent=dl.length?dl.length+"문제가 기다려요":"복습할 문제 없음";$("rvbtn").disabled=!dl.length;
   if(s==="mg"){const all=subjQs("mg"),{A,B}=mixBuckets(all);$("mxt").textContent="완전 랜덤";$("mxs").textContent="안 푼 "+A.length.toLocaleString()+" → 오답 "+B.length.toLocaleString()+" 순서";$("mxbtn").disabled=!all.length;$("mxic").innerHTML='<use href="#i-dice"/>'}
-  else{const seen=META.Q.filter(q=>q[1]===s&&ST8.P[q[0]]).length;$("mxt").textContent="섞어 풀기";$("mxs").textContent=seen<4?"단계를 먼저 풀어보세요":"푼 "+seen+"문제에서 10개";$("mxbtn").disabled=seen<4;$("mxic").innerHTML='<use href="#i-shuffle"/>'}
-  if(s==="mg"){$("pathlbl").textContent="장별 진행";$("pathsub").textContent="장을 누르면 이어서 풀어요";renderMgPath();return}
+  else{const seen=META.Q.filter(q=>q[1]===s&&ST8.P[q[0]]).length;$("mxt").textContent="섞어 풀기";$("mxs").textContent=seen<4?(GM()?"단계를 먼저 풀어보세요":"장을 먼저 풀어보세요"):"푼 "+seen+"문제에서 10개";$("mxbtn").disabled=seen<4;$("mxic").innerHTML='<use href="#i-shuffle"/>'}
+  if(s==="mg"||!GM()){$("pathlbl").textContent="장별 진행";$("pathsub").textContent="장을 누르면 이어서 풀어요";renderMgPath(s);return}
   $("pathlbl").textContent=META.S[s].name+" 단계";$("pathsub").textContent="앞 장을 통과하면 다음 장이 열려요";
   const P=$("path");P.innerHTML="";
   let nextAt=null;STG[s].some((c,ci)=>c.list.some((t,j)=>{if(stageOpen(s,ci,j)&&!stars(t.id)){nextAt=[ci,j];return true}}));
@@ -958,7 +1007,7 @@ function renderStat(){
     card(fmtAcc(acc),"정답률","푼 문제 기준")+card(mas.toLocaleString(),"마스터","3연속 정답")+
     card(streak()+"일","연속 학습","최고 "+bestStreak()+"일");
   $("stsubj").innerHTML=SUBJS.map(s=>{const a=A[s],R=rankOf(s),r=a.total?a.solved/a.total*100:0;
-    return '<div class="subj tap" data-s="'+s+'" role="button" tabindex="0" style="--g1:'+R.col+';--g2:'+R.col2+'"><span class="sg">'+Math.round(r)+'%</span><div class="sb"><b>'+META.S[s].name+' · '+R.name+'</b><small>푼 '+a.solved.toLocaleString()+' / '+a.total.toLocaleString()+' · 정답률 '+fmtAcc(a.acc)+'</small><div class="bar"><i style="width:'+r+'%"></i></div></div></div>'}).join("");
+    return '<div class="subj tap" data-s="'+s+'" role="button" tabindex="0" style="--g1:'+R.col+';--g2:'+R.col2+'"><span class="sg">'+Math.round(r)+'%</span><div class="sb"><b>'+META.S[s].name+(GM()?' · '+R.name:'')+'</b><small>푼 '+a.solved.toLocaleString()+' / '+a.total.toLocaleString()+' · 정답률 '+fmtAcc(a.acc)+'</small><div class="bar"><i style="width:'+r+'%"></i></div></div></div>'}).join("");
   const days=[];for(let i=13;i>=0;i--){const t=Date.now()-i*DAY;days.push([t,dayCount(dstr(t))])}
   const mx=Math.max(1,...days.map(d=>d[1]));
   $("stday").textContent="14일 "+days.reduce((a,d)=>a+d[1],0)+"문제";
@@ -967,11 +1016,11 @@ function renderStat(){
   $("stcp").textContent=META.S[STSUBJ].name+" "+META.S[STSUBJ].CH.length+"장";
   $("stchap").innerHTML=META.S[STSUBJ].CH.map((name,i)=>{const cs=chapterStat(STSUBJ,i+1),[bg,fg]=pcol(cs.ratio);
     return '<div class="strow" style="--pc:'+bg+';--pcf:'+fg+'"><span class="sn">'+(i+1)+'</span><span class="sx"><b>'+esc(name)+'</b><span class="sb2"><i style="width:'+(cs.ratio*100)+'%"></i></span></span><span class="sv"><b>'+cs.solved+' / '+cs.total+'</b>'+(cs.solved?"정답 "+fmtAcc(cs.acc):"—")+'</span></div>'}).join("");
-  renderRank();stTab(STTAB);
+  if(!GM())STTAB="learn";renderRank();stTab(STTAB);
 }
 document.querySelectorAll("#sttabs button").forEach(b=>b.onclick=()=>stTab(b.dataset.stt));
-$("stsubj").onclick=e=>{const d=e.target.closest(".subj");if(d)openRank(d.dataset.s)};
-$("rcard").onclick=()=>openRank(CFG.subj);
+$("stsubj").onclick=e=>{const d=e.target.closest(".subj");if(d&&GM())openRank(d.dataset.s)};
+$("rcard").onclick=()=>{if(GM())openRank(CFG.subj)};
 $("tgcard").onclick=()=>openRank("title");
 document.querySelectorAll("#stseg button").forEach(b=>b.onclick=()=>{STSUBJ=b.dataset.st;renderStat()});
 
@@ -996,7 +1045,7 @@ function startMix(){const s=CFG.subj;let l;
   l=META.Q.filter(q=>q[1]===s&&ST8.P[q[0]]);l.sort((a,b)=>(ST8.P[a[0]].b-ST8.P[b[0]].b)||(Math.random()-.5));run({kind:"mix",title:META.S[s].name+" 섞어 풀기",qs:shuffle(l.slice(0,10))})}
 function run(o){const x0=totalXP();G=Object.assign(o,{i:0,ok:0,combo:0,max:0,wrong:[],lock:false,xp0:x0,lv:lvOf(x0).l,rank0:o.s?rankOf(o.s).i:null});setCombo(0);drawPxp(0);show("play");render()}
 function drawPxp(gain,bump){const L=lvOf(totalXP());$("pxl").textContent="Lv."+L.l;{const st=stageOf(L.l);if($("pxav").dataset.st!=st){$("pxav").dataset.st=st;$("pxav").innerHTML=tangSVG(st)}}$("pxb").style.width=(L.cur/L.need*100)+"%";$("pxv").textContent="+"+gain+" XP";if(bump){const e=$("pxv");e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}}
-function checkLevel(){const l=lvOf(totalXP()).l;if(G&&l>G.lv){G.lv=l;levelUp(l);return true}return false}
+function checkLevel(){const l=lvOf(totalXP()).l;if(!GM()){if(G)G.lv=Math.max(G.lv,l);return false}if(G&&l>G.lv){G.lv=l;levelUp(l);return true}return false}
 let LVQ=null;function levelUp(l){const [t1,t2]=tierOf(l),b=$("lvbadge");b.style.setProperty("--t1",t1);b.style.setProperty("--t2",t2);$("lvupn").textContent=l;
   {const s0=stageOf(l-1),s1=stageOf(l),tg=$("lvtang");tg.classList.remove("evo");tg.innerHTML=tangSVG(s0);$("lvh").textContent=s1!==s0?"귤이 자랐어요!":"레벨 업!";
    if(s1!==s0){setTimeout(()=>{tg.classList.add("evo");setTimeout(()=>{tg.innerHTML=tangSVG(s1)},380)},650);$("lvh").textContent=STGN[s0]+" → "+STGN[s1]+"!"}else tg.innerHTML=tangSVG(s1)}
@@ -1021,8 +1070,8 @@ function answer(v,btn){
   [...$("ans").children].forEach(b=>{b.disabled=true;const bv=+b.dataset.v;if(bv===a)b.classList.add("right");else if(b===btn)b.classList.add("wrong");else b.classList.add("dim")});
   const sh=$("sheet"),x=$("shx");x.innerHTML="";
   if(right){G.ok++;G.combo++;G.max=Math.max(G.max,G.combo);setCombo(G.combo);sfx.ok(G.combo);buzz(10);
-    const f=document.createElement("div");f.className="float";f.innerHTML="+"+gain+" XP"+(mastered?"<small>마스터!</small>":"");document.body.appendChild(f);setTimeout(()=>f.remove(),950);
-    sh.className="sheet ok on";$("sh1").innerHTML='<span class="bd"><svg class="ic"><use href="#i-ok"/></svg></span>'+(G.combo>=3?G.combo+"연속 정답!":"정답이에요!")}
+    if(GM()){const f=document.createElement("div");f.className="float";f.innerHTML="+"+gain+" XP"+(mastered?"<small>마스터!</small>":"");document.body.appendChild(f);setTimeout(()=>f.remove(),950)}
+    sh.className="sheet ok on";$("sh1").innerHTML='<span class="bd"><svg class="ic"><use href="#i-ok"/></svg></span>'+(GM()&&G.combo>=3?G.combo+"연속 정답!":"정답이에요!")}
   else{G.combo=0;setCombo(0);G.wrong.push(q);sfx.no();buzz([25,40,25]);$("qcard").classList.remove("qin");$("qcard").classList.add("shake");
     sh.className="sheet no on";$("sh1").innerHTML='<span class="bd"><svg class="ic"><use href="#i-x"/></svg></span>아쉬워요';
     const b=document.createElement("b");b.textContent="정답: "+(tp==="ox"?(a?"O":"X"):(G.order.indexOf(a)+1)+"번 "+opts[a]);x.appendChild(b)}
@@ -1041,15 +1090,16 @@ function finish(){
   const xp=totalXP(),L0=lvOf(g.xp0),L=lvOf(xp);
   $("stars").innerHTML=g.kind==="stage"?[1,2,3].map(k=>'<svg viewBox="0 0 24 24" class="'+(st>=k?"on":"")+'"><use href="#i-star"/></svg>').join(""):"";
   $("stars").style.height=g.kind==="stage"?"":"10px";
-  $("rtitle").textContent=g.kind!=="stage"?(acc>=.8?"잘했어요!":"수고했어요!"):st===3?"완벽해요!":st===2?"훌륭해요!":st===1?"통과!":"조금만 더!";
+  $("rtitle").textContent=!GM()?(n?g.ok+" / "+n+" 정답":"끝"):g.kind!=="stage"?(acc>=.8?"잘했어요!":"수고했어요!"):st===3?"완벽해요!":st===2?"훌륭해요!":st===1?"통과!":"조금만 더!";
   $("rsub").textContent=g.kind==="prog"?g.title+" · 푼 "+chapterStat(g.s,g.ci).solved+" / "+chapterStat(g.s,g.ci).total+" ("+Math.round(chapterStat(g.s,g.ci).ratio*100)+"%)":g.title+(g.mixNote?" · "+g.mixNote:"")+(g.kind==="stage"&&!st?" · "+Math.ceil(n*.6)+"문제 이상 맞히면 통과예요":"");
   let bd="";if(L.l>L0.l)bd+='<span class="badge up">레벨 업! Lv.'+L.l+'</span>';
   if(g.kind==="stage"){const R=rankOf(g.s);if(R.i>g.rank0)bd+='<span class="badge">등급 상승! '+R.name+'</span>';else if(newBest&&st)bd+='<span class="badge">새 기록 · 별 '+st+'개</span>'}
   if(g.kind==="prog"){const c=chapterStat(g.s,g.ci);bd+='<span class="badge">'+c.solved.toLocaleString()+' / '+c.total.toLocaleString()+' ('+Math.round(c.ratio*100)+'%)</span>';const R=rankOf(g.s);if(R.i>g.rank0)bd+='<span class="badge up">등급 상승! '+R.name+'</span>'}
+  if(!GM()){bd="";if(g.kind==="prog"){const c=chapterStat(g.s,g.ci);bd='<span class="badge">'+META.S[g.s].CH[g.ci-1]+' · '+c.solved.toLocaleString()+' / '+c.total.toLocaleString()+' ('+Math.round(c.ratio*100)+'%)</span>'}}
   $("badges").innerHTML=bd;
   $("r1").textContent=g.ok+"/"+n;$("r2").textContent=Math.round(acc*100)+"%";$("r3").textContent=g.max;
   animXp(xp-g.xp0,lvOf(totalXP()-(xp-g.xp0)),L);
-  if(L.l>g.lv)setTimeout(()=>{if($("res").classList.contains("hide"))return;G0lv(L.l)},900);
+  if(GM()&&L.l>g.lv)setTimeout(()=>{if($("res").classList.contains("hide"))return;G0lv(L.l)},900);
   $("rlv").textContent="Lv."+L.l+" "+titleOf(L.l)+" · 다음 레벨까지 "+(L.need-L.cur)+" XP";
   let nx=null;if(g.kind==="stage"&&st>0){const c=STG[g.s];if(g.j+1<c[g.ci].list.length)nx=[g.s,g.ci,g.j+1];else if(g.ci+1<c.length&&chapterOpen(g.s,g.ci+1))nx=[g.s,g.ci+1,0]}
   $("rnext").classList.toggle("hide",!nx);if(nx){OPENCH[nx[0]]=nx[1];$("rnext").textContent="다음 단계";$("rnext").onclick=()=>startStage(...nx)}
@@ -1064,8 +1114,8 @@ function finish(){
   }
   const wl=$("wl");wl.innerHTML=g.wrong.length?'<h3>틀린 문제 다시 보기</h3>':"";
   g.wrong.forEach(q=>{const d=document.createElement("div");d.className="wi";const b=document.createElement("b");b.textContent="정답 "+(q[3]==="ox"?(q[6]?"O":"X"):q[5][q[6]]);const t=document.createElement("div");t.textContent=q[4];const e=document.createElement("div");e.style.cssText="color:var(--sub);margin-top:4px";e.textContent=q[7];d.append(b,t,e);wl.appendChild(d)});
-  show("res");if(st>=2||L.l>L0.l){sfx.win();confetti()}else sfx.end();
-  syncNow();checkBadges();
+  show("res");if(GM()&&(st>=2||L.l>L0.l)){sfx.win();confetti()}else sfx.end();
+  syncNow();checkBadges(!GM());
 }
 function G0lv(l){levelUp(l)}
 function animXp(gain,L0,L){const el=$("rxp"),bar=$("rxpb"),t0=performance.now(),D=1100;bar.style.transition="none";bar.style.width=(L0.cur/L0.need*100)+"%";
@@ -1167,7 +1217,7 @@ function syncBadge(busy){const d=$("syncdot"),t=$("synct");if(!d||!t)return;if(!
   if(busy){d.className="dot";t.textContent=busy;return}d.className="dot"+(SYNC.err?" bad":"");t.textContent=SYNC.err?"동기화 확인 필요":SYNC.at?"동기화됨 "+hm(SYNC.at):"동기화 켜짐"}
 function setSyncSt(){$("syncoff").classList.toggle("hide",!!CFG.tok);$("syncon").classList.toggle("hide",!CFG.tok);
   const e=$("syncst");if(SYNC.err){e.textContent=SYNC.err;e.className="stline bad"}else if(SYNC.at){e.textContent="마지막 동기화 "+hm(SYNC.at);e.className="stline ok"}else{e.textContent="";e.className="stline"}}
-function openSet(){$("tok").value="";$("syncst0").textContent="";$("sndtg").setAttribute("aria-checked",CFG.snd);setSyncSt();show("set")}
+function openSet(){$("gametg").setAttribute("aria-checked",GM());$("tok").value="";$("syncst0").textContent="";$("sndtg").setAttribute("aria-checked",CFG.snd);setSyncSt();show("set")}
 $("syncchip")&&($("syncchip").onclick=openSet);
 $("paste").onclick=async()=>{try{const t=await navigator.clipboard.readText();$("tok").value=t.trim();if(t.trim())$("toksave").click()}catch(e){toast("길게 눌러 직접 붙여넣어 주세요")}};
 $("toksave").onclick=async()=>{const v=$("tok").value.trim();if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(v)){$("syncst0").textContent="ghp_로 시작하는 토큰을 붙여넣어 주세요";$("syncst0").className="stline bad";return}
@@ -1179,6 +1229,7 @@ $("sharelink").onclick=async()=>{if(!CFG.tok)return;const url=location.origin+lo
 $("syncnow").onclick=()=>syncNow();
 $("syncoffbtn").onclick=()=>{if(!confirmOff())return;CFG.tok="";CFG.gist="";saveCfg();setSyncSt();toast("이 기기의 동기화를 껐어요")};
 function confirmOff(){if(confirmOff.t&&Date.now()-confirmOff.t<2500)return true;confirmOff.t=Date.now();toast("한 번 더 누르면 연결을 끊어요");return false}
+$("gametg").onclick=()=>{CFG.game=!CFG.game;saveCfg();applyMode();$("gametg").setAttribute("aria-checked",GM());if(GM()){checkBadges(true);bgmStart()}else bgmStop();toast(GM()?"게임 모드를 켰어요":"게임 모드를 껐어요")};
 $("sndtg").onclick=()=>{CFG.snd=!CFG.snd;saveCfg();$("sndtg").setAttribute("aria-checked",CFG.snd);if(CFG.snd)sfx.ok(0)};
 $("lockout").onclick=async()=>{await kvSet("key",undefined);await kvSet("gkey",undefined);META=null;showLock();toast("이 기기를 잠갔어요")};
 
@@ -1207,7 +1258,7 @@ async function makeBgm(){
     if(rnd()<(st%2?.35:.7)){const n=ch[1+(rnd()*3|0)]+12+(rnd()<.25?12:0);note(mf(n),t+(st%2?.02:0),Math.min(spb*1.8,last),"sine",.09,2800)}
     if(st%4===2)note(5200,t,.04,"square",.012,6000)}
   return URL.createObjectURL(wav(await O.startRendering()))}
-function bgmStart(){if(!CFG.bgm)return;
+function bgmStart(){if(!CFG.bgm||!GM())return;
   if(BGM.el){if(BGM.el.paused)BGM.el.play().catch(()=>{});return}
   const a=new Audio();a.loop=true;a.volume=1;a.setAttribute("playsinline","");BGM.el=a;
   a.play().catch(()=>{});// 사용자 터치 안에서 먼저 재생을 시작해 둔다(iOS)
