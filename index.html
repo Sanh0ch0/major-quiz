@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Tangerine">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=5">
-<link rel="icon" href="icons/favicon.png?v=5">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=6">
+<link rel="icon" href="icons/favicon.png?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -35,7 +35,7 @@ body.nav{--navh:66px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input{-webkit-user-select:text;user-select:text}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;letter-spacing:-.01em}
+body{margin:0;word-break:keep-all;overflow-wrap:break-word;line-break:strict;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;letter-spacing:-.01em}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;letter-spacing:inherit}
 input{font:inherit}
 .disp{font-family:"Jua","Pretendard Variable",sans-serif;font-weight:400;letter-spacing:0}
@@ -507,6 +507,32 @@ body:not(.gm) #home>.rcard{grid-column:1/-1}
 body:not(.gm) .qcard.qin,body:not(.gm) .ans.qin>*{animation:tSim .18s ease both}
 body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in both}
 @keyframes qOutS{to{opacity:0}}
+/* ===== 기출 이미지 문제 ===== */
+.qcard.img{display:block;padding:6px;min-height:0}
+.qcard.img::after{content:'이미지를 누르면 크게 볼 수 있어요';display:block;text-align:center;font-size:11.5px;font-weight:600;color:var(--sub);margin:6px 0 2px}
+.qimgw{min-height:120px;display:grid;place-items:center;background:#fff;border-radius:14px;overflow:hidden}
+.qimgw .ld{color:#6b7280;font-size:14px;font-weight:600;padding:30px 10px}
+.qimg{display:block;width:100%;height:auto;cursor:zoom-in}
+.ans.omr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ans.omr .op{justify-content:center;font-size:24px;padding:12px 0;min-height:56px;font-weight:700}
+.shimgw{margin-top:6px;font-size:14px;color:var(--sub)}
+.shimg,.wimg{display:block;width:100%;height:auto;background:#fff;border-radius:10px;cursor:zoom-in}
+.wimg{margin:6px 0}
+.sheet .shx{overflow:auto}
+#zoom{position:fixed;inset:0;z-index:95;background:rgba(10,10,12,.92);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sa-t) + 52px) calc(var(--sa-r) + 8px) calc(var(--sa-b) + 40px) calc(var(--sa-l) + 8px)}
+#zoom img{display:block;width:100%;max-width:1100px;margin:auto;background:#fff;border-radius:8px;cursor:zoom-in}
+#zoom.big img{width:185%;max-width:none;cursor:zoom-out}
+#zoom .zx{position:fixed;top:calc(var(--sa-t) + 8px);right:calc(var(--sa-r) + 10px);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px}
+#zoom .zh{position:fixed;left:0;right:0;bottom:calc(var(--sa-b) + 8px);text-align:center;color:rgba(255,255,255,.7);font-size:12.5px;margin:0;pointer-events:none}
+/* ===== 왼쪽 끝 스와이프 뒤로가기 ===== */
+#swb{position:fixed;z-index:94;left:calc(var(--sa-l) + 6px);top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--card);color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.18);display:grid;place-items:center;opacity:0;transform:translateX(-50px) scale(.6);pointer-events:none}
+#swb svg{width:24px;height:24px}
+#swb.go{background:var(--acc);color:#fff}
+.scr.swiping{transition:none!important;animation:none!important}
+.scr.swback{transition:transform .2s ease,opacity .2s ease}
+/* 줄바꿈 정리 */
+.bnav button,.mgrt b,.mgrt small,.act b,.ttl span,.tp,.qmeta,.stc span,.gch b{white-space:nowrap}
+.act small{overflow-wrap:anywhere}
 /* ===== 화면 전환 ===== */
 .scr.tf{animation:tFwd .38s cubic-bezier(.2,.85,.25,1) both}
 .scr.tb{animation:tBack .38s cubic-bezier(.2,.85,.25,1) both}
@@ -562,8 +588,10 @@ body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in b
 
 <!-- 잠금 -->
 <div id="wipe" aria-hidden="true"></div>
+<div id="zoom" class="hide" role="dialog" aria-label="이미지 크게 보기"><img alt="크게 본 이미지"><button class="zx" type="button" aria-label="닫기">✕</button><p class="zh">이미지를 누르면 크기 전환 · 바깥을 누르면 닫혀요</p></div>
+<div id="swb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <main id="lock" class="scr hide">
- <img src="icons/icon-180.png?v=5" alt="">
+ <img src="icons/icon-180.png?v=6" alt="">
  <h1>비밀번호를 입력해 주세요</h1>
  <div id="lkmsg">이 기기에서 한 번만 입력하면 돼요</div>
  <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -588,7 +616,7 @@ body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in b
   <button class="act rd" id="mxbtn"><span class="ai"><svg class="ic" id="mxic"><use href="#i-dice"/></svg></span><b class="disp" id="mxt">완전 랜덤</b><small id="mxs"></small></button>
  </div>
  <section class="gcbox hide" id="gclock">
-  <div class="gch"><span class="gci"><svg class="ic"><use href="#i-lock"/></svg></span><div><b>기출 2,938문제 섞기</b><small>잠금을 풀면 경영학 장별 진행과 랜덤에 기출이 자연스럽게 섞여요</small></div></div>
+  <div class="gch"><span class="gci"><svg class="ic"><use href="#i-lock"/></svg></span><div><b id="gclt">기출 문제</b><small id="gcls"></small></div></div>
   <form id="gcf" class="gcr" autocomplete="on"><input id="gcpw" class="inp" type="password" autocomplete="current-password" placeholder="기출 비밀번호" aria-label="기출 비밀번호"><button class="b3 sm" type="submit" id="gcbtn">열기</button></form>
   <div class="stline" id="gcmsg"></div>
  </section>
@@ -677,7 +705,7 @@ body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in b
  <div class="box" id="alarmbox">
   <h3><svg class="ic"><use href="#i-cal"/></svg>매일 풀이 알림</h3>
   <p>휴대폰 캘린더에 매일 반복 일정을 넣어서, 정한 시각에 알림이 오게 해요. 알림을 누르면 이 앱 주소가 열려요.</p>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="time" id="altime" value="08:20" style="flex:1;font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b3" id="aladd" style="flex:1.4">캘린더에 추가</button></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="time" id="altime" value="08:20" style="flex:1 0 132px;font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b3" id="aladd" style="flex:1 1 auto;white-space:nowrap">캘린더에 추가</button></div>
  </div>
  <div class="box" id="syncoff">
   <h3><svg class="ic"><use href="#i-cloud"/></svg>기기 간 자동 동기화</h3>
@@ -704,7 +732,7 @@ body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in b
   <p>비밀번호를 다시 입력해야 열려요. 학습 기록은 그대로 남아요.</p>
   <button class="b3 ghost w sm" id="lockout">잠그기</button>
  </div>
- <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.12-1 · 심플 모드 기본</p>
+ <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.12-2 · 회계·재무 기출, 스와이프 뒤로가기</p>
 </main>
 
 <div class="lvup hide" id="lvup" role="dialog" aria-live="assertive">
@@ -725,7 +753,7 @@ body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in b
 <div class="toast" id="toast" role="status"></div>
 
 <nav class="bnav hide" id="bnav" aria-label="과목과 화면 이동">
- <div class="bbrand disp"><img src="icons/icon-180.png?v=5" alt="">Tangerine</div>
+ <div class="bbrand disp"><img src="icons/icon-180.png?v=6" alt="">Tangerine</div>
  <div class="bnavin">
   <button type="button" data-nav="mg"><svg class="ic"><use href="#i-brief"/></svg><span>경영학</span></button>
   <button type="button" data-nav="ac"><svg class="ic"><use href="#i-calc"/></svg><span>회계학</span></button>
@@ -767,7 +795,25 @@ async function getMbin(){if(MBIN)return MBIN;const r=await fetch("data/m.bin?v="
 async function loadMeta(key){const u=await getMbin();return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12))))}
 
 async function loadGc(key){const r=await fetch("data/g.bin?v="+encodeURIComponent((KINFO.gsalt||"").slice(0,10)));if(!r.ok)throw new Error("net");const u=new Uint8Array(await r.arrayBuffer());
-  const g=JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12))));META.S.gc=g.S.gc;META.Q=META.Q.filter(q=>q[1]!=="gc").concat(g.Q);await migCbt(key)}
+  const g=JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12))));META.S.gc=g.S.gc;META.Q=META.Q.filter(q=>q[1]!=="gc").concat(g.Q);GKEY=key;await loadGi(key);await migCbt(key)}
+/* 회계학·재무관리 기출 (예전 CBT의 문제·해설 이미지, 기출 키로 암호화된 data/gi.bin + data/gi/<장>.bin) */
+let GKEY=null;const GIP={};
+const giVer=()=>encodeURIComponent((KINFO&&KINFO.gsalt||"").slice(0,10))+"i1";
+async function giDec(path){const r=await fetch(path+"?v="+giVer());if(!r.ok)throw new Error("net");const u=new Uint8Array(await r.arrayBuffer());return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},GKEY,u.slice(12))))}
+async function loadGi(key){try{const o=await giDec("data/gi.bin");
+  if(o.CH){if(o.CH.ac)META.S.ac.CH=o.CH.ac;if(o.CH.fm)META.S.fm.CH=o.CH.fm}
+  META.Q=META.Q.filter(q=>q[3]!=="img").concat(o.Q);
+  if(o.mig&&!LS.get("mig-cbt2")){const now=Date.now();let n=0;
+    for(const id in o.mig){const p=ST8.P[id];if(p&&p.c+p.w>0)continue;const v=o.mig[id],b=+v[0],c=+v[1],w=+v[2];ST8.P[id]={c,w,b,d:b===0?now:now+(1+n%14)*DAY,t:now,m:1};n++}
+    save();LS.set("mig-cbt2",1)}
+}catch(e){}}
+function giPack(pid){return GIP[pid]||(GIP[pid]=giDec("data/gi/"+pid+".bin").catch(e=>{delete GIP[pid];throw e}))}
+function giShow(q,c){c.innerHTML='<div class="qimgw"><span class="ld">문제 불러오는 중…</span></div>';
+  giPack(q[9]).then(d=>{if(!G||G.qs[G.i]!==q)return;const im=new Image();im.src=d[q[0]][0];im.className="qimg";im.alt="문제 이미지 (누르면 크게 보기)";im.onclick=()=>zoomImg(im.src);c.firstChild.replaceChildren(im);
+    const nx=G.qs[G.i+1];if(nx&&nx[3]==="img")giPack(nx[9]).catch(()=>{})})
+  .catch(()=>{if(G&&G.qs[G.i]===q)c.firstChild.innerHTML='<span class="ld">이미지를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</span>'})}
+function zoomImg(src){const z=$("zoom");z.querySelector("img").src=src;z.classList.remove("hide");z.classList.toggle("big",innerWidth<700);z.scrollTo(0,0)}
+
 /* 예전 '전공 기출 CBT'의 문제별 기록을 한 번만 옮겨 옴 (기출 키로 암호화된 data/c.bin) */
 async function migCbt(key){if(LS.get("mig-cbt1"))return;
   try{const r=await fetch("data/c.bin?v=1");if(!r.ok)return;const u=new Uint8Array(await r.arrayBuffer());
@@ -919,9 +965,9 @@ function renderHome(){if(GM())try{renderTangCard()}catch(e){}
   if(!GM()){const a=subjAgg(s),pct=a.total?a.solved/a.total*100:0;$("rkn").textContent=META.S[s].name;
     $("rks").textContent="푼 "+a.solved.toLocaleString()+" / "+a.total.toLocaleString()+" · 정답률 "+fmtAcc(a.acc)+(s==="mg"&&!META.S.gc?" · 기출 잠김":"");
     $("rcbig").textContent=Math.round(pct)+"%";$("rcbigl").textContent="진행";$("rkb").style.width=pct+"%";$("rkb").style.background="var(--acc)"}
-  $("gclock").classList.toggle("hide",!(s==="mg"&&!META.S.gc&&KINFO&&KINFO.gsalt));
+  $("gclock").classList.toggle("hide",!(!META.S.gc&&KINFO&&KINFO.gsalt));$("gclt").textContent=s==="mg"?"경영학 기출 2,938문제":s==="ac"?"회계학 기출 589문제":"재무관리 기출 684문제";$("gcls").textContent=s==="mg"?"잠금을 풀면 장별 진행과 랜덤에 기출이 섞여요":"잠금을 풀면 예전 CBT의 기출(문제·해설 이미지)이 장별로 들어와요";
   const dl=dueList();$("rvs").textContent=dl.length?dl.length+"문제가 기다려요":"복습할 문제 없음";$("rvbtn").disabled=!dl.length;
-  if(s==="mg"){const all=subjQs("mg"),{A,B}=mixBuckets(all);$("mxt").textContent="완전 랜덤";$("mxs").textContent="안 푼 "+A.length.toLocaleString()+" → 오답 "+B.length.toLocaleString()+" 순서";$("mxbtn").disabled=!all.length;$("mxic").innerHTML='<use href="#i-dice"/>'}
+  if(s==="mg"){const all=subjQs("mg"),{A,B}=mixBuckets(all);$("mxt").textContent="완전 랜덤";$("mxs").textContent="안 푼 "+A.length.toLocaleString()+" · 오답 "+B.length.toLocaleString();$("mxbtn").disabled=!all.length;$("mxic").innerHTML='<use href="#i-dice"/>'}
   else{const seen=META.Q.filter(q=>q[1]===s&&ST8.P[q[0]]).length;$("mxt").textContent="섞어 풀기";$("mxs").textContent=seen<4?(GM()?"단계를 먼저 풀어보세요":"장을 먼저 풀어보세요"):"푼 "+seen+"문제에서 10개";$("mxbtn").disabled=seen<4;$("mxic").innerHTML='<use href="#i-shuffle"/>'}
   if(s==="mg"||!GM()){$("pathlbl").textContent="장별 진행";$("pathsub").textContent="장을 누르면 이어서 풀어요";renderMgPath(s);return}
   $("pathlbl").textContent=META.S[s].name+" 단계";$("pathsub").textContent="앞 장을 통과하면 다음 장이 열려요";
@@ -1056,10 +1102,11 @@ function render(){
   const q=G.qs[G.i],[id,s,ch,tp,text,opts]=q;G.lock=false;
   if(G.kind==="prog"){const c=chapterStat(G.s,G.ci);$("trk").style.width=Math.max(2,c.ratio*100)+"%";$("qch").textContent=(G.i+1)+" / "+G.qs.length+" · "+META.S[s].CH[ch-1]+" · 푼 "+c.solved+" / "+c.total}
   else{$("trk").style.width=Math.max(4,G.i/G.qs.length*100)+"%";$("qch").textContent=(G.i+1)+" / "+G.qs.length+" · "+META.S[s].CH[ch-1]}
-  $("qtp").textContent=tp==="ox"?"OX":tp==="mc5"?("기출"+(q[8]?" · "+q[8]:"")):"4지선다";$("qtp").className="tp"+(tp==="ox"?" ox":"");
-  const c=$("qcard");c.className="qcard"+(tp==="ox"?" ox":"");c.textContent=text;void c.offsetWidth;c.classList.add("qin");
+  $("qtp").textContent=tp==="img"?"기출":tp==="ox"?"OX":tp==="mc5"?("기출"+(q[8]?" · "+q[8]:"")):"4지선다";$("qtp").className="tp"+(tp==="ox"?" ox":"");
+  const c=$("qcard");c.className="qcard"+(tp==="ox"?" ox":tp==="img"?" img":"");if(tp==="img")giShow(q,c);else c.textContent=text;void c.offsetWidth;c.classList.add("qin");
   const A=$("ans");A.innerHTML="";
-  if(tp==="ox"){A.className="ans ox qin";[["O",1],["X",0]].forEach(([t,v])=>{const b=document.createElement("button");b.className="ab "+t;b.textContent=t;b.dataset.v=v;b.setAttribute("aria-label",t==="O"?"맞다":"틀리다");b.onclick=()=>answer(v,b);A.appendChild(b)})}
+  if(tp==="img"){A.className="ans omr qin";G.order=[0,1,2,3,4];["①","②","③","④","⑤"].forEach((t,k)=>{const b=document.createElement("button");b.className="op";b.dataset.v=k;b.textContent=t;b.setAttribute("aria-label",(k+1)+"번");b.onclick=()=>answer(k,b);A.appendChild(b)})}
+  else if(tp==="ox"){A.className="ans ox qin";[["O",1],["X",0]].forEach(([t,v])=>{const b=document.createElement("button");b.className="ab "+t;b.textContent=t;b.dataset.v=v;b.setAttribute("aria-label",t==="O"?"맞다":"틀리다");b.onclick=()=>answer(v,b);A.appendChild(b)})}
   else{A.className="ans qin";const order=tp==="mc5"?opts.map((_,i)=>i):shuffle([0,1,2,3]);G.order=order;order.forEach((k,pos)=>{const b=document.createElement("button");b.className="op";b.dataset.v=k;b.innerHTML='<span class="n">'+(pos+1)+'</span><span></span>';b.lastChild.textContent=opts[k];b.onclick=()=>answer(k,b);A.appendChild(b)})}
 }
 function setCombo(c){const e=$("combo");$("cb").textContent=c;e.classList.toggle("on",c>=2);if(c>=2){e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}}
@@ -1074,8 +1121,8 @@ function answer(v,btn){
     sh.className="sheet ok on";$("sh1").innerHTML='<span class="bd"><svg class="ic"><use href="#i-ok"/></svg></span>'+(GM()&&G.combo>=3?G.combo+"연속 정답!":"정답이에요!")}
   else{G.combo=0;setCombo(0);G.wrong.push(q);sfx.no();buzz([25,40,25]);$("qcard").classList.remove("qin");$("qcard").classList.add("shake");
     sh.className="sheet no on";$("sh1").innerHTML='<span class="bd"><svg class="ic"><use href="#i-x"/></svg></span>아쉬워요';
-    const b=document.createElement("b");b.textContent="정답: "+(tp==="ox"?(a?"O":"X"):(G.order.indexOf(a)+1)+"번 "+opts[a]);x.appendChild(b)}
-  const p=document.createElement("div");p.textContent=ex;x.appendChild(p);
+    const b=document.createElement("b");b.textContent="정답: "+(tp==="img"?(a+1)+"번":tp==="ox"?(a?"O":"X"):(G.order.indexOf(a)+1)+"번 "+opts[a]);x.appendChild(b)}
+  const p=document.createElement("div");if(tp==="img"){p.className="shimgw";p.textContent="해설 불러오는 중…";giPack(q[9]).then(d=>{const e=d[id]&&d[id][1];p.textContent="";if(e){const im=new Image();im.src=e;im.className="shimg";im.alt="해설";im.onclick=()=>zoomImg(e);p.appendChild(im)}else p.textContent="해설 이미지가 없어요"}).catch(()=>{p.textContent="해설을 불러오지 못했어요"})}else p.textContent=ex;x.appendChild(p);
   drawPxp(totalXP()-G.xp0,gain>0);if(gain>0)setTimeout(checkLevel,450);
   $("shgo").className="b3 w "+(right?"ok":"no");$("shgo").textContent=G.i+1>=G.qs.length?"결과 보기":"다음";
   setTimeout(()=>$("shgo").focus({preventScroll:true}),50);
@@ -1113,7 +1160,7 @@ function finish(){
       if(wr.length)run({kind:"prog",s:g.s,ci:g.ci,title:META.S[g.s].CH[g.ci-1]+" 틀린 문제",qs:shuffle(wr.slice()).slice(0,20)});else toast("이 장에 틀린 문제가 없어요")};
   }
   const wl=$("wl");wl.innerHTML=g.wrong.length?'<h3>틀린 문제 다시 보기</h3>':"";
-  g.wrong.forEach(q=>{const d=document.createElement("div");d.className="wi";const b=document.createElement("b");b.textContent="정답 "+(q[3]==="ox"?(q[6]?"O":"X"):q[5][q[6]]);const t=document.createElement("div");t.textContent=q[4];const e=document.createElement("div");e.style.cssText="color:var(--sub);margin-top:4px";e.textContent=q[7];d.append(b,t,e);wl.appendChild(d)});
+  g.wrong.forEach(q=>{const d=document.createElement("div");d.className="wi";const b=document.createElement("b");b.textContent="정답 "+(q[3]==="img"?(q[6]+1)+"번":q[3]==="ox"?(q[6]?"O":"X"):q[5][q[6]]);const t=document.createElement("div");t.textContent=q[4];const e=document.createElement("div");e.style.cssText="color:var(--sub);margin-top:4px";e.textContent=q[7]||"";if(q[3]==="img"){t.textContent=META.S[q[1]].CH[q[2]-1]+" · 기출";giPack(q[9]).then(dd=>{const im=new Image();im.src=dd[q[0]][0];im.className="wimg";im.alt="문제";im.onclick=()=>zoomImg(im.src);t.after(im)}).catch(()=>{})}d.append(b,t,e);wl.appendChild(d)});
   show("res");if(GM()&&(st>=2||L.l>L0.l)){sfx.win();confetti()}else sfx.end();
   syncNow();checkBadges(!GM());
 }
@@ -1173,6 +1220,42 @@ function renderTangCard(){const L=lvOf(totalXP()),st=stageOf(L.l),ti=tIdx(L.l),n
   $("tgbar").style.width=(L.cur/L.need*100)+"%";
   const ns=TSTG.findIndex((v,i)=>i>ti&&v>st);
   $("tgsub").textContent=(ns>0?"Lv."+TITLES[ns][0]+"에 "+STGN[TSTG[ns]]+"(으)로 자라요":nx?"다음 칭호 "+nx[1]+" · Lv."+nx[0]:"최고 단계 도달!")+" · "+L.cur+"/"+L.need+" XP"}
+
+/* ---------- 이미지 확대 ---------- */
+{const z=$("zoom");z.querySelector("img").onclick=e=>{e.stopPropagation();z.classList.toggle("big")};z.onclick=()=>z.classList.add("hide");z.querySelector(".zx").onclick=e=>{e.stopPropagation();z.classList.add("hide")}}
+/* ---------- 뒤로가기: 브라우저/기기 뒤로가기(history) + 홈 화면 앱에서는 왼쪽 끝 스와이프 ---------- */
+let IGNPOP=false;
+function goBack(){
+  if(!$("zoom").classList.contains("hide")){$("zoom").classList.add("hide");return}
+  if(!$("lvup").classList.contains("hide")){$("lvupok").click();return}
+  if(CUR==="play"){G=null;$("sheet").classList.remove("on");renderHome();show("home");return}
+  if(CUR==="res"||CUR==="stat"||CUR==="set"){renderHome();show("home")}}
+const _show=show;
+show=function(s){const st=history.state&&history.state.mq;
+  if(s!=="home"&&s!=="lock"&&!st){try{history.pushState({mq:1},"")}catch(e){}}
+  else if((s==="home"||s==="lock")&&st){IGNPOP=true;try{history.back()}catch(e){IGNPOP=false}}
+  _show(s)};
+addEventListener("popstate",()=>{if(IGNPOP){IGNPOP=false;return}
+  if(!$("zoom").classList.contains("hide")){$("zoom").classList.add("hide");try{history.pushState({mq:1},"")}catch(e){};return}
+  goBack()});
+{const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+ const probe=document.createElement("div");probe.style.cssText="position:fixed;left:0;top:0;width:0;padding-left:env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none";document.body.appendChild(probe);
+ const sw=$("swb");let T=null;
+ const cur=()=>CUR&&$(CUR);
+ addEventListener("touchstart",e=>{if(!standalone||e.touches.length!==1)return;
+   const t=e.touches[0],edge=probe.offsetWidth+26;
+   if(t.clientX>edge||CUR==="home"||CUR==="lock"||!CUR)return;
+   T={x:t.clientX,y:t.clientY,dx:0,on:false}},{passive:true});
+ addEventListener("touchmove",e=>{if(!T)return;const t=e.touches[0],dx=t.clientX-T.x,dy=t.clientY-T.y;
+   if(!T.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){T=null;return}if(dx>10){T.on=true;const el=cur();if(el)el.classList.add("swiping")}else return}
+   e.preventDefault();T.dx=Math.max(0,dx);const k=Math.min(1,T.dx/90),el=cur();
+   if(el){el.style.transform="translateX("+(T.dx*.45)+"px)";el.style.opacity=String(1-k*.25)}
+   sw.style.opacity=String(Math.min(1,k*1.2));sw.style.transform="translateX("+(-50+k*56)+"px) scale("+(.6+k*.4)+")";sw.classList.toggle("go",k>=1)},{passive:false});
+ const end=()=>{if(!T)return;const el=cur(),ok=T.on&&T.dx>=90;T=null;
+   sw.style.transition="opacity .2s,transform .2s";sw.style.opacity="0";sw.style.transform="translateX(-50px) scale(.6)";setTimeout(()=>{sw.style.transition="";sw.classList.remove("go")},220);
+   if(el){el.classList.remove("swiping");el.classList.add("swback");el.style.transform="";el.style.opacity="";setTimeout(()=>el.classList.remove("swback"),220)}
+   if(ok){buzz(8);if(history.state&&history.state.mq)history.back();else goBack()}};
+ addEventListener("touchend",end);addEventListener("touchcancel",end)}
 /* ---------- 매일 풀이 알림 (캘린더 .ics) ---------- */
 function icsFor(hm){const [h,m]=hm.split(":").map(Number),t=new Date(Date.now()+9*3600e3),pad=n=>String(n).padStart(2,"0");
   let d=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()));if(t.getUTCHours()*60+t.getUTCMinutes()>=h*60+m)d=new Date(+d+DAY);
