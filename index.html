@@ -589,9 +589,13 @@ body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in b
 .nmemo{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;white-space:pre-wrap}
 .nrow{display:flex;gap:8px;margin-top:10px}.nrow .b3{flex:1}
 /* 표 */
+.qcard{flex-direction:column;justify-content:center;align-items:stretch;overflow-wrap:break-word}
+.qcard.long{font-size:16px;line-height:1.6;font-weight:600}
+.qcard.long .ql:first-child{font-weight:700}
+.qcard .qtbl{font-size:.86em;font-weight:500}
 .qtbl{border-collapse:collapse;margin:6px 0;font-size:.92em;width:auto;max-width:100%;display:block;overflow-x:auto}
 .qtbl th,.qtbl td{border:1px solid var(--line);padding:4px 8px;text-align:right;white-space:nowrap}
-.qtbl th{background:var(--bg2);text-align:center;font-weight:700}.qtbl td:first-child{text-align:left}
+.qtbl th{background:var(--bg2);text-align:center;font-weight:700;white-space:normal;min-width:3.5em}.qtbl td:first-child{text-align:left}
 .qcard .ql{min-height:1em}
 /* 이론 */
 .thtop{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:6px 0 10px}
@@ -980,7 +984,7 @@ body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-se
   <p>비밀번호를 다시 입력해야 열려요. 학습 기록은 그대로 남아요.</p>
   <button class="b3 ghost w sm" id="lockout">잠그기</button>
  </div>
- <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.12-3 · 홈·이론·라디오·풀이 도구</p>
+ <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.13-1 · 기출 글자 변환·건너뛰기</p>
 </main>
 
 <div class="lvup hide" id="lvup" role="dialog" aria-live="assertive">
@@ -1046,7 +1050,7 @@ async function loadGc(key){const r=await fetch("data/g.bin?v="+encodeURIComponen
   const g=JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12))));META.S.gc=g.S.gc;META.Q=META.Q.filter(q=>q[1]!=="gc").concat(g.Q);GKEY=key;await loadGi(key);await migCbt(key)}
 /* 회계학·재무관리 기출 (예전 CBT의 문제·해설 이미지, 기출 키로 암호화된 data/gi.bin + data/gi/<장>.bin) */
 let GKEY=null;const GIP={};
-const giVer=()=>encodeURIComponent((KINFO&&KINFO.gsalt||"").slice(0,10))+"i1";
+const giVer=()=>encodeURIComponent((KINFO&&KINFO.gsalt||"").slice(0,10))+"i2";
 async function giDec(path){const r=await fetch(path+"?v="+giVer());if(!r.ok)throw new Error("net");const u=new Uint8Array(await r.arrayBuffer());return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},GKEY,u.slice(12))))}
 async function loadGi(key){try{const o=await giDec("data/gi.bin");
   if(o.CH){if(o.CH.ac)META.S.ac.CH=o.CH.ac;if(o.CH.fm)META.S.fm.CH=o.CH.fm}
@@ -1352,7 +1356,7 @@ function render(){
   if(G.kind==="prog"){const c=chapterStat(G.s,G.ci);$("trk").style.width=Math.max(2,c.ratio*100)+"%";$("qch").textContent=(G.i+1)+" / "+G.qs.length+" · "+META.S[s].CH[ch-1]+" · 푼 "+c.solved+" / "+c.total}
   else{$("trk").style.width=Math.max(4,G.i/G.qs.length*100)+"%";$("qch").textContent=(G.i+1)+" / "+G.qs.length+" · "+META.S[s].CH[ch-1]}
   $("qtp").textContent=tp==="img"?"기출":tp==="ox"?"OX":tp==="mc5"?("기출"+(q[8]?" · "+q[8]:"")):"4지선다";$("qtp").className="tp"+(tp==="ox"?" ox":"");
-  const c=$("qcard");c.className="qcard"+(tp==="ox"?" ox":tp==="img"?" img":"");if(tp==="img")giShow(q,c);else richText(c,text);void c.offsetWidth;c.classList.add("qin");
+  const c=$("qcard");c.className="qcard"+(tp==="ox"?" ox":tp==="img"?" img":"");if(tp==="img")giShow(q,c);else{richText(c,text);c.classList.toggle("long",String(text).length>110)}void c.offsetWidth;c.classList.add("qin");
   const A=$("ans");A.innerHTML="";
   if(tp==="img"){A.className="ans omr qin";G.order=[0,1,2,3,4];["①","②","③","④","⑤"].forEach((t,k)=>{const b=document.createElement("button");b.className="op";b.dataset.v=k;b.textContent=t;b.setAttribute("aria-label",(k+1)+"번");b.onclick=()=>answer(k,b);A.appendChild(b)})}
   else if(tp==="ox"){A.className="ans ox qin";[["O",1],["X",0]].forEach(([t,v])=>{const b=document.createElement("button");b.className="ab "+t;b.textContent=t;b.dataset.v=v;b.setAttribute("aria-label",t==="O"?"맞다":"틀리다");b.onclick=()=>answer(v,b);A.appendChild(b)})}
@@ -1372,7 +1376,7 @@ function answer(v,btn){
   else{G.combo=0;setCombo(0);G.wrong.push(q);sfx.no();buzz([25,40,25]);$("qcard").classList.remove("qin");$("qcard").classList.add("shake");
     sh.className="sheet no on";$("sh1").innerHTML='<span class="bd"><svg class="ic"><use href="#i-x"/></svg></span>아쉬워요';
     const b=document.createElement("b");b.textContent="정답: "+(tp==="img"?(a+1)+"번":tp==="ox"?(a?"O":"X"):(G.order.indexOf(a)+1)+"번 "+opts[a]);x.appendChild(b)}
-  const p=document.createElement("div");if(tp==="img"){p.className="shimgw";p.textContent="해설 불러오는 중…";giPack(q[9]).then(d=>{const e=d[id]&&d[id][1];p.textContent="";if(e){const im=new Image();im.src=e;im.className="shimg";im.alt="해설";im.onclick=()=>zoomImg(e);p.appendChild(im)}else p.textContent="해설 이미지가 없어요"}).catch(()=>{p.textContent="해설을 불러오지 못했어요"})}else richText(p,ex);x.appendChild(p);
+  const p=document.createElement("div");if(tp==="img"){p.className="shimgw";p.textContent="해설 불러오는 중…";giPack(q[9]).then(d=>{const e=d[id]&&d[id][1];p.textContent="";if(e){const im=new Image();im.src=e;im.className="shimg";im.alt="해설";im.onclick=()=>zoomImg(e);p.appendChild(im)}else p.textContent="해설 이미지가 없어요"}).catch(()=>{p.textContent="해설을 불러오지 못했어요"})}else richText(p,ex);x.appendChild(p);if(tp!=="img"&&q[9]){const ob=document.createElement("button");ob.className="chip";ob.style.marginTop="10px";ob.textContent="원본 문제 이미지 보기";ob.onclick=()=>giPack(q[9]).then(d=>zoomImg(d[id][0])).catch(()=>toast("이미지를 불러오지 못했어요"));x.appendChild(ob)}
   drawPxp(totalXP()-G.xp0,gain>0);if(gain>0)setTimeout(checkLevel,450);
   $("shgo").className="b3 w "+(right?"ok":"no");$("shgo").textContent=G.i+1>=G.qs.length?"결과 보기":"다음";
   setTimeout(()=>$("shgo").focus({preventScroll:true}),50);
