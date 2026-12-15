@@ -984,7 +984,7 @@ body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-se
   <p>비밀번호를 다시 입력해야 열려요. 학습 기록은 그대로 남아요.</p>
   <button class="b3 ghost w sm" id="lockout">잠그기</button>
  </div>
- <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.13-1 · 기출 글자 변환·건너뛰기</p>
+ <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.15-1 · 오늘 할 것에 Anki</p>
 </main>
 
 <div class="lvup hide" id="lvup" role="dialog" aria-live="assertive">
@@ -1583,8 +1583,8 @@ function openCf(){NOTE="cf";CFF="all";renderCf();show("cf")}
 $("cfback").onclick=()=>{if(history.state&&history.state.mq)history.back();else{renderDash();show("dash")}};
 
 /* ---------- 오늘 할 것 ---------- */
-const PLAN_DAYS={1:["mg","ac"],2:["mg","fm","fmlec"],3:["mg","ac"],4:["mg","fm","fmlec"],5:["mg","ac"],6:["mg","fm","fmlec","wn"],0:[]};
-const PLAN_INFO={mg:["경영학","새 문제를 섞어서"],ac:["회계학","새 문제를 장 순서대로"],fm:["재무관리","새 문제를 장 순서대로"],fmlec:["재무관리 이론","한 장을 읽거나 라디오로 들어요"],wn:["헷갈림·오답 복습","헷갈린 문제의 해설을 다시 봐요"]};
+const PLAN_DAYS={1:["mg","anki","ac"],2:["mg","anki","fm","fmlec"],3:["mg","anki","ac"],4:["mg","anki","fm","fmlec"],5:["mg","anki","ac"],6:["mg","anki","fm","fmlec","wn"],0:[]};
+const PLAN_INFO={mg:["경영학","새 문제를 섞어서"],ac:["회계학","새 문제를 장 순서대로"],fm:["재무관리","새 문제를 장 순서대로"],fmlec:["재무관리 이론","한 장을 읽거나 라디오로 들어요"],wn:["헷갈림·오답 복습","헷갈린 문제의 해설을 다시 봐요"],anki:["Anki 덱 10개 학습하기","경영학 · 누르면 Anki 앱이 열려요"]};
 const PLAN=Object.assign({on:true,n:{mg:20,ac:10,fm:5}},LS.get("plan",{}));PLAN.n=Object.assign({mg:20,ac:10,fm:5},PLAN.n||{});
 const planSave=()=>LS.set("plan",{on:PLAN.on,n:PLAN.n});
 function planChk(){const d=today();let c=LS.get("plan-chk",{});if(c.d!==d)c={d};return c}
@@ -1601,6 +1601,7 @@ function renderPlan(){const c=$("plan");c.innerHTML="";
   const rows=tasks.map(k=>{const [t,d]=PLAN_INFO[k];
     if(SUBN[k]){const n=PLAN.n[k],dn=doneToday(k);return{t,d,prog:Math.min(dn,n)+" / "+n+"문제",done:dn>=n,btn:dn>=n?"더 풀기":dn>0?"이어서":"시작",go:()=>planGo(k)}}
     if(k==="fmlec")return{t,d,done:!!chk.fm,manual:"fm",btn:"이론 열기",go:()=>openTheory("fm")};
+    if(k==="anki")return{t,d,done:!!chk.anki,manual:"anki",btn:"Anki 열기",go:openAnki};
     return{t,d,done:!!chk.wn,manual:"wn",btn:"열기",go:openCf}});
   const nd=rows.filter(r=>r.done).length;
   const h=document.createElement("div");h.className="pl-h";h.innerHTML='<b>오늘 할 것</b><span>'+WD[dow]+'요일'+(rows.length?' · '+nd+' / '+rows.length+' 완료':' · 쉬는 날')+'</span><button class="chip" id="pladj">조정</button>';c.appendChild(h);
@@ -1615,9 +1616,12 @@ function renderPlan(){const c=$("plan");c.innerHTML="";
   const p=document.createElement("div");p.className="pl-adj hide";p.id="pladjp";
   ["mg","ac","fm"].forEach(k=>{const r=document.createElement("div");r.className="pl-ar";r.innerHTML='<span>'+SUBN[k]+' 하루 목표</span><span class="pl-g"><button class="chip">−</button><b>'+PLAN.n[k]+'문제</b><button class="chip">+</button></span>';
     const [mi,pl]=r.querySelectorAll("button");mi.onclick=()=>{PLAN.n[k]=Math.max(5,PLAN.n[k]-5);planSave();renderPlan();$("pladjp").classList.remove("hide")};pl.onclick=()=>{PLAN.n[k]=Math.min(80,PLAN.n[k]+5);planSave();renderPlan();$("pladjp").classList.remove("hide")};p.appendChild(r)});
-  const s=document.createElement("p");s.className="pl-e";s.textContent="월·수·금 경영+회계 · 화·목 경영+재무(+이론) · 토 경영+재무+복습 · 일 쉬는 날";p.appendChild(s);
+  {const r=document.createElement("div");r.className="pl-ar";r.innerHTML='<span>Anki 덱 이름 <small style="color:var(--sub)">(선택)</small></span>';const i=document.createElement("input");i.className="inp";i.style.cssText="width:55%;padding:7px 10px;font-size:14px";i.placeholder="비우면 앱만 열어요";i.value=LS.get("anki-deck","");i.onchange=()=>{LS.set("anki-deck",i.value.trim());toast(i.value.trim()?"‘"+i.value.trim()+"’ 덱 학습 화면으로 바로 열어요":"Anki 앱을 열기만 해요")};r.appendChild(i);p.appendChild(r)}
+  const s=document.createElement("p");s.className="pl-e";s.textContent="월·수·금 경영(+Anki)+회계 · 화·목 경영(+Anki)+재무(+이론) · 토 경영(+Anki)+재무+복습 · 일 쉬는 날";p.appendChild(s);
   const off=document.createElement("button");off.className="chip";off.textContent="오늘 할 것 끄기";off.onclick=()=>{PLAN.on=false;planSave();renderPlan()};p.appendChild(off);c.appendChild(p)}
 
+function openAnki(){const deck=(LS.get("anki-deck","")||"").trim();location.href=deck?"anki://x-callback-url/study?deck="+encodeURIComponent(deck):"anki://";
+  setTimeout(()=>{if(document.visibilityState==="visible")toast("Anki 앱이 열리지 않으면 AnkiMobile이 설치돼 있는지 확인해 주세요")},1800)}
 /* ---------- 홈(대시보드) ---------- */
 function renderDash(){
   const d=new Date();$("dsdate").textContent=(d.getMonth()+1)+"월 "+d.getDate()+"일 "+WD[d.getDay()]+"요일";
