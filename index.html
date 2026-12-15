@@ -693,6 +693,7 @@ body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-se
 .calf i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.calf i.l2{background:var(--acc)}.calf i.l1{background:light-dark(#ffd8bd,#5a3315)}
 .calf .cst{margin-left:auto;color:var(--acc2);font-weight:800}
 .ptimes{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.psetup{margin-top:10px;font-size:13.5px}.psetup summary{font-weight:700;cursor:pointer;padding:4px 0}.psetup ol{padding-left:20px;margin:6px 0;line-height:1.6}.psetup li{margin:6px 0}.psetup small{display:block;color:var(--sub);font-size:12px}.psetup textarea{font-family:ui-monospace,monospace;font-size:12px;margin:6px 0}.psetup code{background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:12px}
 .ptr{display:flex;align-items:center;gap:10px}.ptr span{width:58px;font-size:14px;font-weight:700}.ptr .inp{flex:1;padding:8px 10px}
 .tg.sm{width:auto;padding:0;background:none;border:0}
 /* ===== 화면 전환 ===== */
@@ -983,7 +984,15 @@ body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-se
   <button class="b3 sm hide" id="psave" type="button" style="width:100%;margin-top:8px">알림 시각 저장</button>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="b3" id="pon" type="button" style="flex:1.4">이 기기에서 푸시 알림 받기</button><button class="b3 ghost" id="ptest" type="button" style="flex:1">테스트 알림</button></div>
   <div class="stline" id="pst"></div>
-  <button class="chip" id="pgist" type="button" style="margin-top:8px">동기화 ID 복사 (알림 서버 설정용)</button>
+  <details class="psetup"><summary>알림 서버 설정 (처음 한 번)</summary>
+   <ol>
+    <li><button class="chip" id="pkey" type="button">알림 서버 키 만들기</button>
+     <div id="pkeyw" class="hide"><textarea id="pkeyv" class="inp" rows="2" readonly aria-label="비공개 키"></textarea><button class="chip on" id="pkeycp" type="button">비공개 키 복사</button><small>이 값은 이 화면에서만 한 번 보여요. 다른 사람에게 보내지 마세요.</small></div></li>
+    <li><button class="chip" id="pgist" type="button">동기화 ID 복사</button></li>
+    <li><a href="https://github.com/Sanh0ch0/major-quiz/settings/secrets/actions" target="_blank" rel="noopener">GitHub 저장소 → Settings → Secrets → Actions</a>에서 <b>New repository secret</b>으로 두 개를 만들어요: 이름 <code>VAPID_PRIVATE_KEY</code> = 비공개 키, 이름 <code>GIST_ID</code> = 동기화 ID</li>
+    <li>위의 <b>이 기기에서 푸시 알림 받기</b> → <b>테스트 알림</b></li>
+   </ol>
+  </details>
  </div>
  <div class="box" id="alarmbox">
   <h3><svg class="ic"><use href="#i-cal"/></svg>캘린더 알림 (푸시 대신 쓸 때)</h3>
@@ -1015,7 +1024,7 @@ body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-se
   <p>비밀번호를 다시 입력해야 열려요. 학습 기록은 그대로 남아요.</p>
   <button class="b3 ghost w sm" id="lockout">잠그기</button>
  </div>
- <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.15-2 · 최소 목표·달력·푸시 알림</p>
+ <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.15-3 · 최소 목표·달력·푸시 알림</p>
 </main>
 
 <div class="lvup hide" id="lvup" role="dialog" aria-live="assertive">
@@ -1936,7 +1945,7 @@ function renderCal(){const box=$("cal");if(!box)return;const now=new Date();if(!
   $("calp").onclick=()=>{CALM.m--;if(CALM.m<0){CALM.m=11;CALM.y--}renderCal()};$("caln").onclick=()=>{CALM.m++;if(CALM.m>11){CALM.m=0;CALM.y++}renderCal()}}
 
 /* ---------- 푸시 알림 (GitHub Actions가 정해진 시각에 보냄) ---------- */
-const VAPID_PUB="BM0UuUpDMGKoCNb-DoKqBfPQh2MXuu-38zMCLdcZ0FlCPrXo93RnTjN7TBDEp2N3YvHnfedRoIIn3mATxHoEKeA",PFILE="push.json";
+const PFILE="push.json";
 const PUSHDEF=[{t:"08:20",on:true},{t:"11:20",on:true},{t:"18:00",on:true}];
 const isStandalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
@@ -1962,13 +1971,22 @@ $("pon").onclick=async()=>{const on=LS.get("push-on",false);
   try{const reg=await navigator.serviceWorker.ready;
     if(on){const sub=await reg.pushManager.getSubscription();const o=await pushRead();o.subs=o.subs.filter(x=>x.dev!==devId()&&(!sub||x.sub.endpoint!==sub.endpoint));await pushWrite(o);if(sub)await sub.unsubscribe();LS.set("push-on",false);pushSt("이 기기 알림을 껐어요");pushInit();return}
     const perm=await Notification.requestPermission();if(perm!=="granted"){pushSt("알림이 허용되지 않았어요. 설정 → 알림 → Tangerine에서 허용해 주세요",true);return}
-    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
-    const o=await pushRead();o.times=PUSH.times;o.subs=o.subs.filter(x=>x.dev!==devId()&&x.sub.endpoint!==sub.endpoint);o.subs.push({dev:devId(),ua:navigator.userAgent.slice(0,80),at:Date.now(),sub:sub.toJSON()});
+    let o=await pushRead();if(!o.vapidPublic){pushSt("먼저 아래 ‘알림 서버 키 만들기’를 해 주세요",true);return}
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(o.vapidPublic)});o.times=PUSH.times;o.subs=o.subs.filter(x=>x.dev!==devId()&&x.sub.endpoint!==sub.endpoint);o.subs.push({dev:devId(),ua:navigator.userAgent.slice(0,80),at:Date.now(),sub:sub.toJSON()});
     await pushWrite(o);LS.set("push-on",true);pushSt("알림을 켰어요 · 정해진 시각에 알림이 와요");pushInit()}
   catch(e){pushSt("알림을 켜지 못했어요: "+(e.message||e),true)}};
 $("psave").onclick=async()=>{try{const o=await pushRead();o.times=PUSH.times;await pushWrite(o);PUSH.dirty=false;$("psave").classList.add("hide");toast("알림 시각을 저장했어요")}catch(e){toast("저장하지 못했어요: "+(e.message||e))}};
 $("ptest").onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("🍊 Tangerine 테스트",{body:"이 기기에서 알림이 잘 보여요. 서버에서 보내는 테스트 알림은 10~20분 안에 와요.",icon:"icons/icon-192.png?v=6",badge:"icons/icon-192.png?v=6",tag:"mq-test"});
   const o=await pushRead();o.test=Date.now();await pushWrite(o);pushSt("테스트 알림을 보냈어요 · 서버 알림은 10~20분 안에 와요")}catch(e){pushSt("테스트하지 못했어요: "+(e.message||e),true)}};
+const b64e=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+$("pkey").onclick=async()=>{if(!CFG.tok||!CFG.gist){pushSt("먼저 ‘기기 간 동기화’를 켜 주세요",true);return}
+  try{const o=await pushRead();if(o.vapidPublic&&!confirm("이미 알림 서버 키가 있어요. 새로 만들면 GitHub의 VAPID_PRIVATE_KEY도 새 값으로 바꾸고, 모든 기기에서 알림을 다시 켜야 해요. 새로 만들까요?"))return;
+    const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]),j=await crypto.subtle.exportKey("jwk",kp.privateKey);
+    const x=b64u(j.x),y=b64u(j.y),pub=new Uint8Array(65);pub[0]=4;pub.set(x,1);pub.set(y,33);
+    o.vapidPublic=b64e(pub);o.subs=[];o.times=o.times||PUSH.times;await pushWrite(o);LS.set("push-on",false);
+    $("pkeyv").value=j.d;$("pkeyw").classList.remove("hide");pushSt("키를 만들었어요 · 아래 값을 GitHub에 등록한 뒤 이 기기 알림을 켜 주세요");pushInit()}
+  catch(e){pushSt("키를 만들지 못했어요: "+(e.message||e),true)}};
+$("pkeycp").onclick=async()=>{try{await navigator.clipboard.writeText($("pkeyv").value);toast("비공개 키를 복사했어요 · GitHub에 붙여넣은 뒤 이 화면을 닫으면 다시 볼 수 없어요")}catch(e){$("pkeyv").select()}};
 $("pgist").onclick=async()=>{if(!CFG.gist){toast("동기화를 먼저 켜 주세요");return}try{await navigator.clipboard.writeText(CFG.gist);toast("동기화 ID를 복사했어요")}catch(e){prompt("동기화 ID",CFG.gist)}};
 
 /* ---------- 매일 풀이 알림 (캘린더 .ics) ---------- */

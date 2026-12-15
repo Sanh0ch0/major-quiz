@@ -3,7 +3,6 @@
 import fs from "node:fs";
 import webpush from "web-push";
 
-const PUB = "BM0UuUpDMGKoCNb-DoKqBfPQh2MXuu-38zMCLdcZ0FlCPrXo93RnTjN7TBDEp2N3YvHnfedRoIIn3mATxHoEKeA";
 const { GIST_ID, VAPID_PRIVATE_KEY, FORCE } = process.env;
 const ST = ".push-state/state.json";
 const WINDOW = 90 * 60e3; // 정한 시각부터 90분 안에만 보냄(GitHub 지연 대비)
@@ -12,7 +11,6 @@ const NAME = { mg: "경영학 20문제", anki: "Anki", ac: "회계학 10문제",
 
 async function main() {
   if (!GIST_ID || !VAPID_PRIVATE_KEY) { console.log("Secrets(GIST_ID, VAPID_PRIVATE_KEY)가 아직 없어요 · 건너뜀"); return; }
-  webpush.setVapidDetails("https://sanh0ch0.github.io/major-quiz/", PUB, VAPID_PRIVATE_KEY);
   fs.mkdirSync(".push-state", { recursive: true });
   let st = { sent: {}, lastTest: 0 };
   try { st = Object.assign(st, JSON.parse(fs.readFileSync(ST, "utf8"))); } catch {}
@@ -20,7 +18,9 @@ async function main() {
   const g = await (await fetch("https://api.github.com/gists/" + GIST_ID, { headers: { Accept: "application/vnd.github+json", "User-Agent": "tangerine-push" } })).json();
   const read = async f => { if (!f) return null; let t = f.content; if (f.truncated) t = await (await fetch(f.raw_url)).text(); try { return JSON.parse(t); } catch { return null; } };
   const cfg = await read(g.files && g.files["push.json"]);
-  if (!cfg || !cfg.subs || !cfg.subs.length) { console.log("등록된 기기가 없어요"); save(st); return; }
+  if (!cfg || !cfg.subs || !cfg.subs.length || !cfg.vapidPublic) { console.log("등록된 기기가 없어요"); save(st); return; }
+  try { webpush.setVapidDetails("https://sanh0ch0.github.io/major-quiz/", cfg.vapidPublic, VAPID_PRIVATE_KEY); }
+  catch (e) { console.log("키가 서로 맞지 않아요: 앱에서 만든 비공개 키를 VAPID_PRIVATE_KEY에 넣어 주세요"); save(st); return; }
   const prog = (await read(g.files && g.files["progress.json"])) || { P: {} };
 
   // 한국 시간 기준 오늘
