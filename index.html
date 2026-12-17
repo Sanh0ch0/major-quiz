@@ -595,6 +595,7 @@ body:not(.gm) .qcard.qout,body:not(.gm) .ans.qout{animation:qOutS .14s ease-in b
 .qcard .qtbl{font-size:.86em;font-weight:500}
 .qtbl{border-collapse:collapse;margin:6px 0;font-size:.92em;width:auto;max-width:100%;display:block;overflow-x:auto}
 .qtbl th,.qtbl td{border:1px solid var(--line);padding:4px 8px;text-align:right;white-space:nowrap}
+.qtbl td.tw{white-space:normal;min-width:5em;text-align:left;word-break:keep-all}.qtbl.w9{font-size:.6em}.qtbl.w9 th,.qtbl.w9 td{padding:2px 2px}.qtbl.w9 th{min-width:0}.qtbl.w9 td.tw{min-width:3.5em}.qtbl.w6{font-size:.78em}.qtbl.w6 th,.qtbl.w6 td{padding:3px 5px}.qtbl.w8{font-size:.68em}.qtbl.w8 th,.qtbl.w8 td{padding:3px 3px}.qtbl.w6 th,.qtbl.w8 th{min-width:0}
 .qtbl th{background:var(--bg2);text-align:center;font-weight:700;white-space:normal;min-width:3.5em}.qtbl td:first-child{text-align:left}
 .qcard .ql{min-height:1em}
 /* 이론 */
@@ -1024,7 +1025,7 @@ body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-se
   <p>비밀번호를 다시 입력해야 열려요. 학습 기록은 그대로 남아요.</p>
   <button class="b3 ghost w sm" id="lockout">잠그기</button>
  </div>
- <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.15-4 · 최소 목표·달력·푸시 알림</p>
+ <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.17 · 경영학 기출 표 정리</p>
 </main>
 
 <div class="lvup hide" id="lvup" role="dialog" aria-live="assertive">
@@ -1086,7 +1087,7 @@ let MBIN=null;
 async function getMbin(){if(MBIN)return MBIN;const r=await fetch("data/m.bin?v="+encodeURIComponent(KINFO.salt.slice(0,10)));if(!r.ok)throw new Error("net");MBIN=new Uint8Array(await r.arrayBuffer());return MBIN}
 async function loadMeta(key){MKEY=key;const u=await getMbin();return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12))))}
 
-async function loadGc(key){const r=await fetch("data/g.bin?v="+encodeURIComponent((KINFO.gsalt||"").slice(0,10)));if(!r.ok)throw new Error("net");const u=new Uint8Array(await r.arrayBuffer());
+async function loadGc(key){const r=await fetch("data/g.bin?v="+encodeURIComponent((KINFO.gsalt||"").slice(0,10))+"t2");if(!r.ok)throw new Error("net");const u=new Uint8Array(await r.arrayBuffer());
   const g=JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12))));META.S.gc=g.S.gc;META.Q=META.Q.filter(q=>q[1]!=="gc").concat(g.Q);GKEY=key;await loadGi(key);await migCbt(key)}
 /* 회계학·재무관리 기출 (예전 CBT의 문제·해설 이미지, 기출 키로 암호화된 data/gi.bin + data/gi/<장>.bin) */
 let GKEY=null;const GIP={};
@@ -1568,9 +1569,11 @@ const WD="일월화수목금토";
 
 /* ---------- 글자 문제의 표(" | ") 표시 ---------- */
 function richText(el,text){el.innerHTML="";if(text==null)return;const lines=String(text).split("\n");let tb=null;
-  lines.forEach(l=>{if(/\s\|\s/.test(l)){const cells=l.split(/\s*\|\s*/);if(!tb){tb=document.createElement("table");tb.className="qtbl";el.appendChild(tb)}
-      const tr=tb.insertRow();cells.forEach(c=>{const td=document.createElement(tb.rows.length===1?"th":"td");td.textContent=c.trim();tr.appendChild(td)})}
-    else{tb=null;const d=document.createElement("div");d.className="ql";d.textContent=l;el.appendChild(d)}})}
+  lines.forEach(l=>{if(/\s\|\s/.test(l)){const cells=l.split(/\s*\|\s*/);if(!tb){tb=document.createElement("table");tb.className="qtbl"+(cells.length>=8?" w8":cells.length>=6?" w6":"");el.appendChild(tb)}
+      const tr=tb.insertRow();cells.forEach(c=>{const td=document.createElement(tb.rows.length===1?"th":"td");const v=c.trim();td.textContent=v;if(v.length>7&&!/^[-+\d.,%()?원개만억천 /Q]+$/.test(v))td.className="tw";tr.appendChild(td)})}
+    else{tb=null;const d=document.createElement("div");d.className="ql";d.textContent=l;el.appendChild(d)}});
+  requestAnimationFrame(()=>el.querySelectorAll(".qtbl").forEach(t=>{const L=["","w6","w8","w9"];let i=t.classList.contains("w8")?2:t.classList.contains("w6")?1:0;
+    while(t.clientWidth&&t.scrollWidth>t.clientWidth+1&&i<3){if(L[i])t.classList.remove(L[i]);i++;t.classList.add(L[i])}}))}
 
 /* ---------- 헷갈림 (ST8.F, 기기 간 동기화) ---------- */
 const isCf=id=>!!(ST8.F&&ST8.F[id]&&ST8.F[id].u);
