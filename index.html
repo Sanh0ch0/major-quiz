@@ -40,6 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 input{font:inherit}
 .disp{font-family:"Jua","Pretendard Variable",sans-serif;font-weight:400;letter-spacing:0}
 .hide{display:none!important}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--sa-t);background:var(--bg);z-index:84;pointer-events:none}
 .scr{min-height:100dvh;max-width:520px;margin:0 auto;padding:calc(var(--sa-t) + 14px) 18px calc(var(--sa-b) + var(--navh) + 26px)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -646,7 +647,8 @@ body.rp .scr{padding-bottom:calc(var(--sa-b) + var(--navh) + 96px)}
 #ink{position:absolute;left:0;top:0;z-index:5;pointer-events:none}
 #play.inkfinger{touch-action:none}
 body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-select:none}
-#inktb{position:fixed;z-index:70;left:50%;transform:translateX(-50%);top:calc(var(--sa-t) + 8px);display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+body.inking #play{padding-bottom:calc(var(--sa-b) + 84px)}body.inking #play,body.inking #play *{-webkit-touch-callout:none}
+#inktb{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:calc(var(--sa-b) + 10px);max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #inktb button{width:36px;height:36px;border-radius:11px;border:0;background:none;color:var(--ink);display:grid;place-items:center;font-size:16px;padding:0}
 #inktb button.on{background:var(--bg2);box-shadow:inset 0 0 0 2px var(--acc)}
 #inktb .cdot::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--c)}
@@ -786,6 +788,7 @@ body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-se
  <button data-it="hl" aria-label="형광펜"><span class="hlic"></span></button>
  <button data-it="er" aria-label="지우개">⌫</button>
  <button id="inkfg" aria-label="손가락으로 쓰기">☝</button>
+ <button id="inkun" aria-label="되돌리기">↶</button>
  <button id="inkclr" aria-label="모두 지우기">🗑</button>
  <button id="inkx" aria-label="필기 끄기"><svg class="ic"><use href="#i-x"/></svg></button>
 </div>
@@ -1025,7 +1028,7 @@ body.inking #play .qcard,body.inking #play .ans{user-select:none;-webkit-user-se
   <p>비밀번호를 다시 입력해야 열려요. 학습 기록은 그대로 남아요.</p>
   <button class="b3 ghost w sm" id="lockout">잠그기</button>
  </div>
- <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.17 · 경영학 기출 표 정리</p>
+ <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.19 · 필기 개선</p>
 </main>
 
 <div class="lvup hide" id="lvup" role="dialog" aria-live="assertive">
@@ -1879,7 +1882,7 @@ function inkSize(){const cv=INK.cv,pl=$("play"),dpr=Math.min(2,devicePixelRatio|
 function inkRedraw(){const c=INK.ctx;if(!c)return;c.clearRect(0,0,INK.cv.width,INK.cv.height);(INK.strokes[inkQ()]||[]).forEach(drawStroke)}
 function drawStroke(s){const c=INK.ctx,p=s.p;if(!p.length)return;c.save();c.lineCap="round";c.lineJoin="round";
   if(s.t==="hl"){c.globalAlpha=.32;c.strokeStyle="#ffd400";c.lineWidth=18}else{c.globalAlpha=1;c.strokeStyle=s.c}
-  for(let i=1;i<p.length;i++){if(s.t!=="hl")c.lineWidth=Math.max(1,2.6*(.45+(p[i][2]||.5)));c.beginPath();c.moveTo(p[i-1][0],p[i-1][1]);c.lineTo(p[i][0],p[i][1]);c.stroke()}
+  for(let i=1;i<p.length;i++){if(s.t!=="hl")c.lineWidth=Math.max(1,2.6*(.45+(p[i][2]||.5)));c.beginPath();if(i>=2){const a=p[i-2],b=p[i-1];c.moveTo((a[0]+b[0])/2,(a[1]+b[1])/2);c.quadraticCurveTo(b[0],b[1],(b[0]+p[i][0])/2,(b[1]+p[i][1])/2)}else{c.moveTo(p[i-1][0],p[i-1][1]);c.lineTo(p[i][0],p[i][1])}c.stroke()}
   if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],s.t==="hl"?9:1.6,0,7);c.fillStyle=s.t==="hl"?"#ffd400":s.c;c.fill()}c.restore()}
 function inkToggle(){INK.on=!INK.on;$("inktb").classList.toggle("hide",!INK.on);document.body.classList.toggle("inking",INK.on);if(INK.on){INK.cv.classList.remove("hide");inkSize();toast(matchMedia("(pointer:coarse)").matches?"펜(Apple Pencil)으로 쓰세요 · 손가락으로 쓰려면 ☝ 버튼":"마우스로 문제 위에 쓸 수 있어요")}
   document.querySelectorAll("#ptools [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===TOOL||(b.dataset.t==="ink"&&INK.on)));inkTB()}
@@ -1889,12 +1892,23 @@ function inkErase(pt){const L=INK.strokes[inkQ()]||[];const k=L.findIndex(s=>s.p
 function inkOk(e){if(!INK.on||CUR!=="play")return false;if(e.pointerType==="pen"||e.pointerType==="mouse")return true;return INK.finger&&e.pointerType==="touch"}
 {INK.cv=$("ink");INK.ctx=INK.cv.getContext("2d");
  const pl=$("play");
- pl.addEventListener("pointerdown",e=>{if(!inkOk(e)||e.target.closest("#inktb,#ptools,.ptop,#tpan,.op,.ab,#cfbtn"))return;e.preventDefault();const pt=inkPt(e);
-   if(INK.tool==="er"){INK.cur={er:1};inkErase(pt);return}const s={t:INK.tool,c:INK.color,p:[pt]};(INK.strokes[inkQ()]=INK.strokes[inkQ()]||[]).push(s);INK.cur=s;drawStroke(s);try{pl.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
- pl.addEventListener("pointermove",e=>{if(!INK.cur)return;e.preventDefault();const pt=inkPt(e);if(INK.cur.er){inkErase(pt);return}const p=INK.cur.p,l=p[p.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<1.2)return;p.push(pt);
-   const c=INK.ctx;c.save();c.lineCap="round";if(INK.cur.t==="hl"){c.globalAlpha=.32;c.strokeStyle="#ffd400";c.lineWidth=18}else{c.strokeStyle=INK.cur.c;c.lineWidth=Math.max(1,2.6*(.45+pt[2]))}c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(pt[0],pt[1]);c.stroke();c.restore()},{passive:false});
- const up=()=>{if(INK.cur&&INK.cur.t==="hl")inkRedraw();INK.cur=null};pl.addEventListener("pointerup",up);pl.addEventListener("pointercancel",up);
- pl.addEventListener("touchmove",e=>{if(INK.on&&INK.finger&&!e.target.closest("#inktb,#tpan"))e.preventDefault()},{passive:false});
+ pl.addEventListener("pointerdown",e=>{if(!inkOk(e)||e.target.closest("#inktb,#ptools,.ptop,#tpan,#cfbtn,.sheet"))return;e.preventDefault();const pt=inkPt(e);
+   INK.btn=!!e.target.closest(".op,.ab,button");INK.p0=pt;INK.mv=false;
+   if(INK.tool==="er"){INK.cur={er:1};inkErase(pt);return}const s={t:INK.tool,c:INK.color,p:[pt]};(INK.strokes[inkQ()]=INK.strokes[inkQ()]||[]).push(s);INK.cur=s;drawStroke(s);if(!INK.btn)try{pl.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
+ pl.addEventListener("pointermove",e=>{if(!INK.cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];(evs.length?evs:[e]).forEach(ev=>{const pt=inkPt(ev);if(INK.cur.er){inkErase(pt);return}if(!INK.mv&&Math.hypot(pt[0]-INK.p0[0],pt[1]-INK.p0[1])>6){INK.mv=true;if(INK.btn)try{pl.setPointerCapture(e.pointerId)}catch(_){}}const p=INK.cur.p,l=p[p.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<0.8)return;p.push(pt);
+   const c=INK.ctx;c.save();c.lineCap="round";c.lineJoin="round";if(INK.cur.t==="hl"){c.globalAlpha=.32;c.strokeStyle="#ffd400";c.lineWidth=18}else{c.strokeStyle=INK.cur.c;c.lineWidth=Math.max(1,2.6*(.45+pt[2]))}
+   const n=p.length;c.beginPath();if(n>=3){const a=p[n-3],b=p[n-2];c.moveTo((a[0]+b[0])/2,(a[1]+b[1])/2);c.quadraticCurveTo(b[0],b[1],(b[0]+pt[0])/2,(b[1]+pt[1])/2)}else{c.moveTo(l[0],l[1]);c.lineTo(pt[0],pt[1])}c.stroke();c.restore()})},{passive:false});
+ const up=()=>{const c=INK.cur;INK.cur=null;if(!c)return;
+   if(INK.btn&&!c.er&&!INK.mv){const L=INK.strokes[inkQ()]||[];if(L[L.length-1]===c){L.pop();inkRedraw()}return}
+   if(INK.btn&&INK.mv)INK.noclick=Date.now();if(c.t==="hl")inkRedraw()};
+ document.addEventListener("click",e=>{if(INK.noclick&&Date.now()-INK.noclick<500){INK.noclick=0;e.preventDefault();e.stopPropagation()}},true);
+ const inkPos=()=>{const tb=$("inktb");tb.style.bottom="";if(!INK.on)return;const sh=document.querySelector(".sheet.on");if(!sh)return;
+   const r=sh.getBoundingClientRect(),t=tb.getBoundingClientRect();if(r.left<t.right&&r.right>t.left&&r.top<t.bottom)tb.style.bottom=(innerHeight-r.top+8)+"px"};
+ new MutationObserver(()=>setTimeout(inkPos,340)).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});pl.addEventListener("pointerup",up);pl.addEventListener("pointercancel",up);
+ const isPen=e=>[...e.touches,...e.changedTouches].some(t=>t.touchType==="stylus");
+ const tblock=e=>{if(!INK.on||CUR!=="play"||e.target.closest("#inktb,#tpan,#ptools,.ptop"))return;if(INK.finger||isPen(e))e.preventDefault()};
+ pl.addEventListener("touchstart",tblock,{passive:false});pl.addEventListener("touchmove",tblock,{passive:false});
+ $("inkun").onclick=()=>{const L=INK.strokes[inkQ()];if(L&&L.length){L.pop();inkRedraw()}};
  document.querySelectorAll("#inktb [data-it]").forEach(b=>b.onclick=()=>{INK.tool=b.dataset.it;inkTB()});
  document.querySelectorAll("#inktb [data-ic]").forEach(b=>b.onclick=()=>{INK.tool="pen";INK.color=b.dataset.ic;inkTB()});
  $("inkfg").onclick=()=>{INK.finger=!INK.finger;inkTB();toast(INK.finger?"손가락으로도 써요 · 화면 스크롤은 잠겨요":"손가락은 다시 스크롤에 써요")};
