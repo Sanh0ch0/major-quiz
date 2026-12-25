@@ -249,6 +249,12 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--sa-t);b
 
 /* ===== 설정 ===== */
 #set h2{font-size:28px;margin:10px 0 14px}
+.tokal{display:flex;flex-direction:column;gap:6px;background:light-dark(#fff1f0,#3a1c1a);border:1.5px solid light-dark(#f5b5ae,#7a3a33);border-radius:18px;padding:14px 16px;margin:0 0 12px}.tokal b{font-size:16px;color:light-dark(#b42318,#ffb4a8)}.tokal span{font-size:13.5px;line-height:1.5;color:var(--sub)}.tokal .b3{margin-top:4px}
+.tokh{font-weight:700;font-size:14px;margin:4px 0 8px}.toklink{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:6px;color:#fff!important;font-weight:800}
+.qrm{position:fixed;inset:0;z-index:96;background:rgba(10,10,12,.6);display:grid;place-items:center;padding:20px}.qrc{background:var(--card);border-radius:24px;padding:16px;width:min(360px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.qrh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.qrh b{font-size:17px}.qrx{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg2);color:var(--ink);display:grid;place-items:center}
+#qrbody{display:grid;place-items:center;background:#fff;border-radius:16px;padding:12px;aspect-ratio:1;overflow:hidden;position:relative}#qrbody svg,#qrbody canvas,#qrbody video{width:100%;height:100%;object-fit:cover;border-radius:10px}
+#qrp{font-size:13px;color:var(--sub);margin:10px 2px 0;line-height:1.5;text-align:center}
 .box{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:var(--sh)}
 .box h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
 .box p{margin:0 0 12px;font-size:14.5px;color:var(--sub);line-height:1.6}
@@ -884,6 +890,7 @@ body.inking #play{padding-bottom:calc(var(--sa-b) + 84px)}body.inking #play,body
 <!-- 홈(대시보드) -->
 <main id="dash" class="scr hide">
  <div class="dshd"><div><h1 class="disp">Tangerine</h1></div><button class="dsgear" id="dsset" type="button" aria-label="환경설정"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+ <div id="tokalert" class="tokal hide" role="alert"><b>동기화가 멈췄어요</b><span>GitHub 토큰이 만료됐거나 폐기됐어요. 새 토큰을 연결하면 기록은 그대로 이어져요.</span><button class="b3 sm" id="tokfixgo" type="button">새 토큰 연결하기</button></div>
  <section class="plan" id="plan" aria-label="오늘 할 것"></section>
  <div class="dstiles">
   <button class="dst" id="dsrv" type="button"><span class="dsti rv"><svg class="ic"><use href="#i-redo"/></svg></span><b><span id="dsrvn">0</span>문제</b><span>오늘의 복습</span><small id="dsrvs"></small></button>
@@ -1004,23 +1011,30 @@ body.inking #play{padding-bottom:calc(var(--sa-b) + 84px)}body.inking #play,body
   <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="time" id="altime" value="08:20" style="flex:1 0 132px;font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b3" id="aladd" style="flex:1 1 auto;white-space:nowrap">캘린더에 추가</button></div>
  </div>
  <div class="box" id="syncoff">
-  <h3><svg class="ic"><use href="#i-cloud"/></svg>기기 간 자동 동기화</h3>
-  <p>처음 한 기기에서만 연결하면, 그다음부터는 푸는 즉시 자동으로 저장되고 다른 기기에는 연결 링크로 한 번에 이어져요.</p>
+  <h3><svg class="ic"><use href="#i-cloud"/></svg><span id="syncoffh">기기 간 자동 동기화</span></h3>
+  <p id="syncoffp">처음 한 기기에서만 연결하면, 그다음부터는 푸는 즉시 자동으로 저장되고 다른 기기는 QR 코드로 한 번에 이어져요.</p>
+  <button class="b3 ghost w sm" id="qrscan" type="button" style="margin:4px 0 12px">📷 다른 기기의 QR 코드 찍어서 연결</button>
+  <p class="tokh">처음 연결하거나 토큰이 만료됐다면</p>
+  <a class="b3 w sm toklink" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Tangerine%20%EB%8F%99%EA%B8%B0%ED%99%94" target="_blank" rel="noopener">GitHub 토큰 만들기 열기</a>
   <ol class="steps">
-   <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=%EC%A0%84%EA%B3%B5%20%ED%80%B4%EC%A6%88%20%EB%8F%99%EA%B8%B0%ED%99%94" target="_blank" rel="noopener">GitHub 토큰 만들기</a> 열기 → Expiration <b>No expiration</b> → 맨 아래 <b>Generate token</b></li>
-   <li>나온 토큰(ghp_…)을 복사해서 아래에 붙여넣기</li>
+   <li>GitHub에 로그인돼 있지 않으면 로그인</li>
+   <li><b>Expiration</b>을 <b>No expiration</b>으로 바꾸기 (그래야 다시 만료되지 않아요)</li>
+   <li>맨 아래 <b>Generate token</b> → 나온 토큰(ghp_…) 복사</li>
+   <li>앱으로 돌아와 아래 <b>붙여넣기</b></li>
   </ol>
   <input id="tok" class="inp" type="password" autocomplete="off" placeholder="ghp_로 시작하는 토큰" aria-label="GitHub 토큰">
   <div class="row2"><button class="b3 ghost sm" id="paste">붙여넣기</button><button class="b3 sm" id="toksave">연결하기</button></div>
   <div class="stline" id="syncst0"></div>
+  <button class="b3 ghost w sm hide" id="tokfixx" type="button" style="margin-top:8px">취소</button>
  </div>
  <div class="box hide" id="syncon">
   <h3><svg class="ic"><use href="#i-cloud"/></svg>자동 동기화 켜짐</h3>
   <p>풀 때마다, 앱을 열고 닫을 때마다 자동으로 맞춰져요.</p>
   <div class="stline" id="syncst"></div>
-  <div class="row2"><button class="b3 sm" id="sharelink"><svg class="ic" style="width:18px;height:18px;vertical-align:-3px"><use href="#i-share"/></svg> 다른 기기 연결 링크</button></div>
-  <p style="margin:12px 0 0;font-size:13px">링크를 카톡 '나와의 채팅'이나 AirDrop으로 보내서 그 기기에서 열면 바로 연결돼요. 링크에는 토큰이 들어 있으니 다른 사람에게 보내지 마세요.</p>
+  <div class="row2"><button class="b3 sm" id="qrshow" type="button">▦ 다른 기기 연결 QR</button><button class="b3 ghost sm" id="sharelink"><svg class="ic" style="width:18px;height:18px;vertical-align:-3px"><use href="#i-share"/></svg> 링크로 보내기</button></div>
+  <p style="margin:12px 0 0;font-size:13px">다른 기기의 Tangerine에서 환경설정 → <b>QR 코드 찍어서 연결</b>을 누르고 이 화면의 QR을 비추면 바로 연결돼요. QR과 링크에는 토큰이 들어 있으니 다른 사람에게 보여 주지 마세요.</p>
   <div class="row2"><button class="b3 ghost sm" id="syncnow">지금 맞추기</button><button class="b3 ghost sm" id="syncoffbtn">연결 끊기</button></div>
+  <button class="b3 ghost w sm" id="tokfix" type="button" style="margin-top:8px">토큰 바꾸기 (만료됐을 때)</button>
  </div>
  <div class="box"><button class="tg" id="bgmtg" role="switch" aria-checked="true">배경음악<i></i></button><div style="height:10px"></div><button class="tg" id="sndtg" role="switch" aria-checked="true">효과음<i></i></button></div>
  <div class="box">
@@ -1028,9 +1042,16 @@ body.inking #play{padding-bottom:calc(var(--sa-b) + 84px)}body.inking #play,body
   <p>비밀번호를 다시 입력해야 열려요. 학습 기록은 그대로 남아요.</p>
   <button class="b3 ghost w sm" id="lockout">잠그기</button>
  </div>
- <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.19 · 필기 개선</p>
+ <p style="text-align:center;font-size:12px;color:var(--sub);margin:14px 0 0">버전 2026.12.25 · 토큰 교체·QR 연결</p>
 </main>
 
+<div class="qrm hide" id="qrm" role="dialog" aria-modal="true" aria-label="QR 코드">
+ <div class="qrc">
+  <div class="qrh"><b id="qrt">다른 기기 연결 QR</b><button class="qrx" id="qrx" type="button" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div id="qrbody"></div>
+  <p id="qrp"></p>
+ </div>
+</div>
 <div class="lvup hide" id="lvup" role="dialog" aria-live="assertive">
  <div class="lvc">
   <div class="lvbw"><div class="burst"></div><div class="lvbadge" id="lvbadge"><span class="lvtang" id="lvtang"></span><b class="disp lvpill">Lv.<span id="lvupn">2</span></b></div></div>
@@ -1677,7 +1698,7 @@ function quickMin(){const need=Math.max(5,MINGOAL-doneAllToday()),dl=shuffle(due
   if(l.length<need){const fresh=shuffle(META.Q.filter(q=>!answered(ST8.P[q[0]])&&!isSk(q[0])&&(q[3]!=="img")));l=l.concat(fresh.slice(0,need-l.length))}
   if(l.length)run({kind:"plan",title:"최소 목표 · 아무 과목",qs:l,back:"dash"})}
 /* ---------- 홈(대시보드) ---------- */
-function renderDash(){
+function renderDash(){tokAlert();
   
   renderPlan();calUpdate();renderCal();
   const dl=dueList();$("dsrvn").textContent=dl.length;$("dsrv").disabled=!dl.length;$("dsrvs").textContent=dl.length?"":"지금은 없어요";
@@ -2023,7 +2044,7 @@ const GH="https://api.github.com",GDESC="major-quiz-sync",GFILE="progress.json";
 const SYNC={busy:false,err:"",at:0,timer:0,again:false};
 function syncSoon(){if(!CFG.tok)return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncNow,3000)}
 async function gh(path,opt={}){const r=await fetch(GH+path,Object.assign({},opt,{cache:"no-store",headers:Object.assign({"Authorization":"Bearer "+CFG.tok,"Accept":"application/vnd.github+json"},opt.body?{"Content-Type":"application/json"}:{})}));
-  if(r.status===401)throw new Error("토큰이 올바르지 않거나 만료됐어요");if(r.status===403)throw new Error("토큰에 gist 권한이 없어요");if(r.status===404){const e=new Error("동기화 파일을 찾지 못했어요");e.nf=true;throw e}if(!r.ok)throw new Error("GitHub 응답 오류 "+r.status);return r.json()}
+  if(r.status===401){const e=new Error("토큰이 올바르지 않거나 만료됐어요");e.auth=true;throw e}if(r.status===403)throw new Error("토큰에 gist 권한이 없어요");if(r.status===404){const e=new Error("동기화 파일을 찾지 못했어요");e.nf=true;throw e}if(!r.ok)throw new Error("GitHub 응답 오류 "+r.status);return r.json()}
 function merge(a,b){const o={P:Object.assign({},a.P),ST:Object.assign({},a.ST),D:JSON.parse(JSON.stringify(a.D||{})),F:Object.assign({},a.F||{}),R:Object.assign({},a.R||{}),K:Object.assign({},a.K||{}),CAL:JSON.parse(JSON.stringify(a.CAL||{})),PC:JSON.parse(JSON.stringify(a.PC||{}))};
   for(const k in b.CAL||{}){const x=o.CAL[k]||{},y=b.CAL[k];o.CAL[k]={lv:Math.max(x.lv||0,y.lv||0),n:Math.max(x.n||0,y.n||0),d:Math.max(x.d||0,y.d||0),t:Math.max(x.t||0,y.t||0)}}
   for(const k in b.PC||{}){o.PC[k]=Object.assign({},o.PC[k]||{});for(const j in b.PC[k])o.PC[k][j]=Math.max(o.PC[k][j]||0,b.PC[k][j]||0)}
@@ -2045,22 +2066,50 @@ async function syncNow(){
     const changedLocal=ms!==canon(ST8),changedRemote=ms!==canon(remote);
     ST8=m;LS.set("state",ST8);
     if(changedRemote)await gh("/gists/"+CFG.gist,{method:"PATCH",body:JSON.stringify({files:{[GFILE]:{content:ms}}})});
-    SYNC.err="";SYNC.at=Date.now();
+    SYNC.err="";SYNC.auth=false;LS.set("tokbad",false);SYNC.at=Date.now();
     if(changedLocal&&META&&!$("home").classList.contains("hide"))renderHome();
-  }catch(e){if(e.nf){CFG.gist="";saveCfg()}SYNC.err=navigator.onLine?(e.message||"동기화 실패"):"오프라인 · 연결되면 자동으로 맞춰요"}
-  finally{SYNC.busy=false;syncBadge();setSyncSt();if(SYNC.again){SYNC.again=false;syncSoon()}}
+  }catch(e){if(e.nf){CFG.gist="";saveCfg()}if(e.auth){SYNC.auth=true;LS.set("tokbad",true)}SYNC.err=navigator.onLine?(e.message||"동기화 실패"):"오프라인 · 연결되면 자동으로 맞춰요"}
+  finally{SYNC.busy=false;syncBadge();setSyncSt();tokAlert();if(SYNC.again){SYNC.again=false;syncSoon()}}
 }
 const hm=t=>new Date(t).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
 function syncBadge(busy){const d=$("syncdot"),t=$("synct");if(!d||!t)return;if(!CFG.tok){d.className="dot off";t.textContent="동기화 꺼짐";return}
   if(busy){d.className="dot";t.textContent=busy;return}d.className="dot"+(SYNC.err?" bad":"");t.textContent=SYNC.err?"동기화 확인 필요":SYNC.at?"동기화됨 "+hm(SYNC.at):"동기화 켜짐"}
-function setSyncSt(){$("syncoff").classList.toggle("hide",!!CFG.tok);$("syncon").classList.toggle("hide",!CFG.tok);
+function setSyncSt(){const fix=!!CFG.tok&&(SYNC.auth||TOKFIX);$("syncoff").classList.toggle("hide",!!CFG.tok&&!fix);$("syncon").classList.toggle("hide",!CFG.tok||fix);
+  $("syncoffh").textContent=fix?"새 토큰 연결":"기기 간 자동 동기화";$("syncoffp").textContent=fix?(SYNC.auth?"지금 토큰이 만료됐거나 폐기돼서 동기화가 멈췄어요. 새 토큰을 연결하면 기존 기록에 그대로 이어져요.":"새 토큰을 붙여넣으면 기존 기록에 그대로 이어져요."):"처음 한 기기에서만 연결하면, 그다음부터는 푸는 즉시 자동으로 저장되고 다른 기기는 QR 코드로 한 번에 이어져요.";
+  $("tokfixx").classList.toggle("hide",!(fix&&!SYNC.auth));
   const e=$("syncst");if(SYNC.err){e.textContent=SYNC.err;e.className="stline bad"}else if(SYNC.at){e.textContent="마지막 동기화 "+hm(SYNC.at);e.className="stline ok"}else{e.textContent="";e.className="stline"}}
 function openSet(){try{pushInit()}catch(e){}$("gametg").setAttribute("aria-checked",GM());$("tok").value="";$("syncst0").textContent="";$("sndtg").setAttribute("aria-checked",CFG.snd);setSyncSt();show("set")}
 $("syncchip")&&($("syncchip").onclick=openSet);
 $("paste").onclick=async()=>{try{const t=await navigator.clipboard.readText();$("tok").value=t.trim();if(t.trim())$("toksave").click()}catch(e){toast("길게 눌러 직접 붙여넣어 주세요")}};
-$("toksave").onclick=async()=>{const v=$("tok").value.trim();if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(v)){$("syncst0").textContent="ghp_로 시작하는 토큰을 붙여넣어 주세요";$("syncst0").className="stline bad";return}
-  CFG.tok=v;CFG.gist="";saveCfg();$("tok").value="";$("syncst0").textContent="연결하는 중…";$("syncst0").className="stline";await syncNow();
-  if(SYNC.err){$("syncst0").textContent=SYNC.err;$("syncst0").className="stline bad";CFG.tok="";saveCfg();setSyncSt();$("syncoff").classList.remove("hide");$("syncon").classList.add("hide")}else{setSyncSt();toast("자동 동기화가 켜졌어요")}};
+$("toksave").onclick=async()=>{let v=$("tok").value.trim();const lm=v.match(/#sync=([A-Za-z0-9_]+)/);if(lm)v=lm[1];if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(v)){$("syncst0").textContent="ghp_로 시작하는 토큰을 붙여넣어 주세요";$("syncst0").className="stline bad";return}
+  await tokConnect(v)};
+async function tokConnect(v,gist){const old={tok:CFG.tok,gist:CFG.gist};CFG.tok=v;CFG.gist=gist||"";saveCfg();$("tok").value="";$("syncst0").textContent="연결하는 중…";$("syncst0").className="stline";SYNC.err="";await syncNow();
+  if(SYNC.err){const m=SYNC.err;CFG.tok="";CFG.gist="";if(old.tok&&TOKFIX){CFG.tok=old.tok;CFG.gist=old.gist}saveCfg();SYNC.auth=!!CFG.tok&&LS.get("tokbad",false);setSyncSt();$("syncst0").textContent=m;$("syncst0").className="stline bad";$("syncoff").classList.remove("hide");$("syncon").classList.add("hide");return false}
+  TOKFIX=false;setSyncSt();tokAlert();toast("자동 동기화가 연결됐어요");return true}
+let TOKFIX=false;
+function tokAlert(){const a=$("tokalert");if(a)a.classList.toggle("hide",!(CFG.tok&&SYNC.auth))}
+SYNC.auth=!!CFG.tok&&LS.get("tokbad",false);
+$("tokfixgo").onclick=()=>{openSet();setTimeout(()=>$("syncoff").scrollIntoView({behavior:"smooth",block:"start"}),250)};
+$("tokfix").onclick=()=>{TOKFIX=true;setSyncSt();$("syncoff").scrollIntoView({behavior:"smooth",block:"start"})};
+$("tokfixx").onclick=()=>{TOKFIX=false;setSyncSt()};
+/* QR: 보여 주기(qrgen.js) · 찍기(jsqr.js, 앱 안 카메라) */
+const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]')){ok();return}const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=()=>no(new Error("불러오지 못했어요 · 인터넷 연결을 확인해 주세요"));document.head.appendChild(e)});
+const QR={stream:null,raf:0};
+function qrOpen(t,p){$("qrt").textContent=t;$("qrp").textContent=p;$("qrbody").innerHTML="";$("qrm").classList.remove("hide")}
+function qrClose(){$("qrm").classList.add("hide");if(QR.stream){QR.stream.getTracks().forEach(x=>x.stop());QR.stream=null}cancelAnimationFrame(QR.raf);$("qrbody").innerHTML=""}
+$("qrx").onclick=qrClose;$("qrm").onclick=e=>{if(e.target===$("qrm"))qrClose()};
+$("qrshow").onclick=async()=>{if(!CFG.tok)return;try{await loadJs("js/qrgen.js")}catch(e){toast(e.message);return}
+  const url=location.origin+location.pathname+"#sync="+CFG.tok+(CFG.gist?"."+CFG.gist:"");const q=qrcode(0,"M");q.addData(url);q.make();
+  qrOpen("다른 기기 연결 QR","다른 기기의 Tangerine → 환경설정 → ‘QR 코드 찍어서 연결’로 비춰 주세요. 토큰이 들어 있으니 다른 사람에게 보여 주지 마세요.");$("qrbody").innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})};
+$("qrscan").onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("이 기기에서는 카메라를 쓸 수 없어요 · 링크로 연결해 주세요");return}
+  qrOpen("QR 코드 찍기","연결된 기기에서 ‘다른 기기 연결 QR’을 띄우고 화면 가운데에 비춰 주세요.");
+  try{await loadJs("js/jsqr.js");QR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch(e){qrClose();toast(e&&e.name==="NotAllowedError"?"카메라 권한을 허용해 주세요":(e.message||"카메라를 열지 못했어요"));return}
+  const v=document.createElement("video");v.setAttribute("playsinline","");v.muted=true;v.srcObject=QR.stream;$("qrbody").appendChild(v);await v.play().catch(()=>{});
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+  const tick=async()=>{if(!QR.stream)return;if(v.readyState>=2&&v.videoWidth){const w=Math.min(720,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);
+      const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});const m=r&&r.data.match(/#sync=([A-Za-z0-9_]+)(?:\.([a-f0-9]+))?/);
+      if(m){qrClose();$("syncoff").scrollIntoView({block:"start"});if(await tokConnect(m[1],m[2]||""))toast("QR로 연결됐어요");return}}
+    QR.raf=requestAnimationFrame(tick)};QR.raf=requestAnimationFrame(tick)};
 $("sharelink").onclick=async()=>{if(!CFG.tok)return;const url=location.origin+location.pathname+"#sync="+CFG.tok+(CFG.gist?"."+CFG.gist:"");
   try{if(navigator.share){await navigator.share({title:"Tangerine 기기 연결",url});return}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(url);toast("연결 링크를 복사했어요")}catch(e){prompt("이 링크를 다른 기기에서 열어 주세요",url)}};
