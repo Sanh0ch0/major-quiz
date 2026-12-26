@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 // Tangerine 푸시 알림 발송기 (GitHub Actions에서 10분마다 실행)
 // 실패해도 항상 정상 종료합니다(예약 실행 실패 메일이 쌓이지 않도록).
 import fs from "node:fs";
@@ -19,8 +20,18 @@ async function main() {
   const read = async f => { if (!f) return null; let t = f.content; if (f.truncated) t = await (await fetch(f.raw_url)).text(); try { return JSON.parse(t); } catch { return null; } };
   const cfg = await read(g.files && g.files["push.json"]);
   if (!cfg || !cfg.subs || !cfg.subs.length || !cfg.vapidPublic) { console.log("등록된 기기가 없어요"); save(st); return; }
-  try { webpush.setVapidDetails("https://sanh0ch0.github.io/major-quiz/", cfg.vapidPublic, VAPID_PRIVATE_KEY); }
-  catch (e) { console.log("키가 서로 맞지 않아요: 앱에서 만든 비공개 키를 VAPID_PRIVATE_KEY에 넣어 주세요"); save(st); return; }
+  // 복사하다 섞인 공백·줄바꿈·따옴표·패딩을 정리하고, 표준 base64도 받아 줌
+  const norm = v => String(v || "").replace(/[\s"'`]/g, "").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const priv = norm(VAPID_PRIVATE_KEY), pub = norm(cfg.vapidPublic);
+  const pl = Buffer.from(priv, "base64url").length, ul = Buffer.from(pub, "base64url").length;
+  if (pl !== 32) { console.log(`비공개 키 형식이 맞지 않아요(디코딩 ${pl}바이트, 정상 32): VAPID_PRIVATE_KEY에 앱에서 복사한 값만 넣어 주세요`); save(st); return; }
+  if (ul !== 65) { console.log(`앱의 공개 키 형식이 맞지 않아요(${ul}바이트): 앱에서 ‘알림 서버 키 만들기’를 다시 해 주세요`); save(st); return; }
+  try {
+    const ec = crypto.createECDH("prime256v1"); ec.setPrivateKey(Buffer.from(priv, "base64url"));
+    if (!ec.getPublicKey().equals(Buffer.from(pub, "base64url"))) { console.log("키 짝이 달라요: 앱에서 키를 새로 만든 뒤 GitHub의 VAPID_PRIVATE_KEY를 그 새 값으로 바꿔 주세요"); save(st); return; }
+    webpush.setVapidDetails("https://sanh0ch0.github.io/major-quiz/", pub, priv);
+  } catch (e) { console.log("키를 읽지 못했어요: " + (e.message || e)); save(st); return; }
+  console.log(`키 확인됨 · 등록된 기기 ${cfg.subs.length}대`);
   const prog = (await read(g.files && g.files["progress.json"])) || { P: {} };
 
   // 한국 시간 기준 오늘
