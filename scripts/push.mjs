@@ -23,6 +23,8 @@ async function main() {
   // 복사하다 섞인 공백·줄바꿈·따옴표·패딩을 정리하고, 표준 base64도 받아 줌
   const norm = v => String(v || "").replace(/[\s"'`]/g, "").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const priv = norm(VAPID_PRIVATE_KEY), pub = norm(cfg.vapidPublic);
+  if (/^(ghp_|github_pat_|gho_)/.test(priv)) { console.log("VAPID_PRIVATE_KEY에 GitHub 토큰이 들어가 있어요: 앱의 ‘비공개 키 복사’ 값으로 바꿔 주세요"); save(st); return; }
+  if (/^[0-9a-f]{32}$/.test(priv)) { console.log("VAPID_PRIVATE_KEY에 동기화 ID가 들어가 있어요: 앱의 ‘비공개 키 복사’ 값으로 바꿔 주세요"); save(st); return; }
   const pl = Buffer.from(priv, "base64url").length, ul = Buffer.from(pub, "base64url").length;
   if (pl !== 32) { console.log(`비공개 키 형식이 맞지 않아요(디코딩 ${pl}바이트, 정상 32): VAPID_PRIVATE_KEY에 앱에서 복사한 값만 넣어 주세요`); save(st); return; }
   if (ul !== 65) { console.log(`앱의 공개 키 형식이 맞지 않아요(${ul}바이트): 앱에서 ‘알림 서버 키 만들기’를 다시 해 주세요`); save(st); return; }
